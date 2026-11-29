@@ -211,7 +211,7 @@
                                     <!-- Action 2: Mark Delivered -->
                                     <VBox spacing="4">
                                         <Label text="2. Handover Complete" style="-fx-font-size: 11px; -fx-font-weight: 600;"/>
-                                        <Button fx:id="deliverButton" text="✔   Mark Delivered &amp; Auto-SMS" disable="true"
+                                        <Button fx:id="deliverButton" text="✔   Mark Delivered" disable="true"
                                                 maxWidth="Infinity" prefHeight="40"
                                                 onAction="#handleMarkDelivered"
                                                 style="
@@ -248,9 +248,6 @@
                                                 -fx-font-weight: 700;
                                                 -fx-background-radius: 8;
                                                 -fx-cursor: hand;"/>
-
-                                    <Label text="Dispatch and Delivery triggers automated customer SMS notifications in real time." wrapText="true"
-                                           style="-fx-font-size: 11px; -fx-text-fill: #62656F; -fx-text-alignment: center;"/>
 
                                 </VBox>
 

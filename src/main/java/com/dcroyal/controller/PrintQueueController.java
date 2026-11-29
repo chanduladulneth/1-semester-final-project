@@ -310,7 +310,7 @@ public class PrintQueueController {
             if (rows > 0) {
                 showAlert(Alert.AlertType.INFORMATION, "Printing Complete",
                         "Order " + selectedJob.getOrderNumber() + " marked as FINISHED!\n" +
-                        "Sent to Packing Staff. (Customer SMS notification triggered)");
+                        "Sent to Packing Staff.");
                 loadQueueKpis();
                 loadQueueJobs();
                 updateActionPanel(null);

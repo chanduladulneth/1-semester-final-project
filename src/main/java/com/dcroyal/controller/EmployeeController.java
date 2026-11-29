@@ -21,9 +21,14 @@ import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
+import javafx.stage.FileChooser;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 
+import java.io.File;
+import java.io.FileWriter;
+import java.io.IOException;
+import java.io.PrintWriter;
 import java.sql.*;
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -102,7 +107,7 @@ public class EmployeeController {
 
     @FXML private Button recordAttendanceButton;
     @FXML private Button markAllPresentButton;
-    @FXML private Button printAttendanceSheetButton;
+    @FXML private Button exportAttendanceExcelButton;
 
     // ============================================================
     // DATA LISTS & MAPPINGS
@@ -880,93 +885,61 @@ public class EmployeeController {
     }
 
     // ============================================================
-    // TAB 2: PRINT DAILY ATTENDANCE SHEET
+    // TAB 2: EXPORT DAILY ATTENDANCE TO EXCEL (CSV)
     // ============================================================
     @FXML
-    private void handlePrintAttendanceSheet() {
+    private void handleExportAttendanceToExcel() {
+        List<AttendanceTM> dataToExport = attendanceTable.getItems();
+        if (dataToExport == null || dataToExport.isEmpty()) {
+            showAlert(Alert.AlertType.WARNING, "No Data", "There are no attendance records available to export for this date.");
+            return;
+        }
+
+        FileChooser fileChooser = new FileChooser();
+        fileChooser.setTitle("Export Attendance Data to Excel");
+
         LocalDate date = attendanceDatePicker.getValue();
-        if (date == null) date = LocalDate.now();
+        String dateStr = (date != null) ? date.toString() : LocalDate.now().toString();
 
-        Stage sheetStage = new Stage();
-        sheetStage.initModality(Modality.APPLICATION_MODAL);
-        sheetStage.setTitle("DC Royal Printing — Daily Attendance Sheet");
+        fileChooser.setInitialFileName("DC_Royal_Attendance_" + dateStr + ".csv");
+        fileChooser.getExtensionFilters().addAll(
+                new FileChooser.ExtensionFilter("CSV / Excel (*.csv)", "*.csv"),
+                new FileChooser.ExtensionFilter("All Files", "*.*")
+        );
 
-        VBox root = new VBox(12);
-        root.setPadding(new Insets(24));
-        root.setStyle("-fx-background-color: white; -fx-font-family: 'Segoe UI', sans-serif;");
-        root.setAlignment(Pos.TOP_CENTER);
-        root.setPrefWidth(550);
+        File file = fileChooser.showSaveDialog(attendanceTable.getScene().getWindow());
+        if (file == null) return;
 
-        Label brand = new Label("DC ROYAL PRINTING");
-        brand.setStyle("-fx-font-size: 20px; -fx-font-weight: 700; -fx-text-fill: #14161F;");
+        try (PrintWriter writer = new PrintWriter(new FileWriter(file))) {
+            // Write CSV Header
+            writer.println("Attendance ID,Employee Name,Role,Attendance Date,Check-In Time,Check-Out Time,Status,Recorded By");
 
-        Label sub = new Label("Daily Staff Attendance & Punctuality Sheet — " + date.toString());
-        sub.setStyle("-fx-font-size: 11px; -fx-text-fill: #62656F; -fx-font-weight: 600;");
-
-        Separator sep1 = new Separator();
-
-        VBox rowsBox = new VBox(8);
-        int presentCount = 0;
-        int lateCount = 0;
-        int absentCount = 0;
-
-        for (AttendanceTM a : attendanceList) {
-            HBox row = new HBox(12);
-            row.setAlignment(Pos.CENTER_LEFT);
-
-            Label name = new Label(a.getEmployeeName() + " (" + a.getRoleName() + ")");
-            name.setStyle("-fx-font-weight: 700; -fx-font-size: 12px;");
-            HBox.setHgrow(name, Priority.ALWAYS);
-
-            Label times = new Label(a.getCheckIn() + " - " + a.getCheckOut());
-            times.setStyle("-fx-font-size: 11px; -fx-text-fill: #62656F;");
-
-            Label status = new Label("[" + a.getStatus() + "]");
-            if (a.getStatus().equals("PRESENT")) {
-                status.setStyle("-fx-text-fill: #1A7A46; -fx-font-weight: 700; -fx-font-size: 11px;");
-                presentCount++;
-            } else if (a.getStatus().equals("LATE")) {
-                status.setStyle("-fx-text-fill: #07768F; -fx-font-weight: 700; -fx-font-size: 11px;");
-                lateCount++;
-            } else {
-                status.setStyle("-fx-text-fill: #B8134F; -fx-font-weight: 700; -fx-font-size: 11px;");
-                absentCount++;
+            // Write Data Rows
+            for (AttendanceTM tm : dataToExport) {
+                writer.printf("%d,\"%s\",\"%s\",\"%s\",\"%s\",\"%s\",\"%s\",\"%s\"%n",
+                        tm.getAttendanceId(),
+                        escapeCsv(tm.getEmployeeName()),
+                        escapeCsv(tm.getRoleName()),
+                        escapeCsv(tm.getAttendanceDate()),
+                        escapeCsv(tm.getCheckIn()),
+                        escapeCsv(tm.getCheckOut()),
+                        escapeCsv(tm.getStatus()),
+                        escapeCsv(tm.getRecordedByName())
+                );
             }
 
-            row.getChildren().addAll(name, times, status);
-            rowsBox.getChildren().add(row);
+            showAlert(Alert.AlertType.INFORMATION, "Export Successful",
+                    "Attendance data exported successfully (" + dataToExport.size() + " records) to:\n" + file.getAbsolutePath());
+
+        } catch (IOException e) {
+            showAlert(Alert.AlertType.ERROR, "Export Failed",
+                    "Failed to export attendance file: " + e.getMessage());
         }
+    }
 
-        if (attendanceList.isEmpty()) {
-            rowsBox.getChildren().add(new Label("No attendance recorded for this date."));
-        }
-
-        Separator sep2 = new Separator();
-
-        HBox summaryBox = new HBox(16);
-        summaryBox.setAlignment(Pos.CENTER);
-        Label pLbl = new Label("Present: " + presentCount);
-        pLbl.setStyle("-fx-font-weight: 700; -fx-text-fill: #1A7A46;");
-        Label lLbl = new Label("Late: " + lateCount);
-        lLbl.setStyle("-fx-font-weight: 700; -fx-text-fill: #07768F;");
-        Label aLbl = new Label("Absent / Leave: " + absentCount);
-        aLbl.setStyle("-fx-font-weight: 700; -fx-text-fill: #B8134F;");
-        summaryBox.getChildren().addAll(pLbl, lLbl, aLbl);
-
-        Label sign = new Label("Certified By Manager: _______________________   Date: " + date);
-        sign.setStyle("-fx-font-size: 11px; -fx-font-weight: 600; -fx-text-fill: #15171F;");
-
-        Button closeBtn = new Button("✔  Print & Close");
-        closeBtn.setMaxWidth(Double.MAX_VALUE);
-        closeBtn.setPrefHeight(38);
-        closeBtn.setStyle("-fx-background-color: #07768F; -fx-text-fill: white; -fx-font-weight: 700; -fx-background-radius: 8; -fx-cursor: hand;");
-        closeBtn.setOnAction(e -> sheetStage.close());
-
-        root.getChildren().addAll(brand, sub, sep1, rowsBox, sep2, summaryBox, sign, closeBtn);
-
-        Scene scene = new Scene(root);
-        sheetStage.setScene(scene);
-        sheetStage.showAndWait();
+    private String escapeCsv(String value) {
+        if (value == null) return "";
+        return value.replace("\"", "\"\"");
     }
 
     // ============================================================

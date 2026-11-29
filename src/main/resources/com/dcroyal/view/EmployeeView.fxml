@@ -250,9 +250,9 @@
                                                       style="-fx-background-color: #FDFCFA; -fx-border-color: #E6E0D3; -fx-border-radius: 8; -fx-background-radius: 8;" />
 
                                             <HBox alignment="CENTER_RIGHT" spacing="8.0" HBox.hgrow="ALWAYS">
-                                                <Button fx:id="printAttendanceSheetButton" onAction="#handlePrintAttendanceSheet" prefHeight="38.0"
-                                                        style="-fx-background-color: white; -fx-border-color: #E6E0D3; -fx-border-radius: 8; -fx-background-radius: 8; -fx-font-weight: 600; -fx-text-fill: #15171F; -fx-cursor: hand;"
-                                                        text="🖨️  Print Daily Sheet" />
+                                                <Button fx:id="exportAttendanceExcelButton" onAction="#handleExportAttendanceToExcel" prefHeight="38.0"
+                                                        style="-fx-background-color: #1A7A46; -fx-text-fill: white; -fx-font-weight: 700; -fx-background-radius: 8; -fx-cursor: hand;"
+                                                        text="📊  Export to Excel (CSV)" />
                                             </HBox>
                                         </HBox>
 

@@ -28,7 +28,7 @@ import java.time.LocalDate;
 
 /**
  * PackingController.java
- * Handles manual packing of printed orders, auto-SMS notification triggers,
+ * Handles manual packing of printed orders,
  * packaging records, and Jasper packing slip generation.
  */
 public class PackingController {
@@ -273,7 +273,7 @@ public class PackingController {
     }
 
     // ============================================================
-    // ACTION: PACK ORDER & DISPATCH AUTO-SMS (TRANSACTION)
+    // ACTION: PACK ORDER (TRANSACTION)
     // ============================================================
     @FXML
     private void handlePackOrder() {
@@ -324,31 +324,13 @@ public class PackingController {
             psOrder.executeUpdate();
             psOrder.close();
 
-            // 3. Auto-generate SMS notification into sms_notifications table
-            String smsBody = "Dear " + selectedOrder.getCustomerName() + ", your DC Royal Printing order (" +
-                             selectedOrder.getOrderNumber() + ") has been securely packed (" + packageCount + " pkg) " +
-                             "and is ready for dispatch! Hotline: 011-2345678.";
-
-            String smsSql = "INSERT INTO sms_notifications (order_id, customer_id, phone_number, trigger_status, message_body, delivery_state) " +
-                            "VALUES (?, ?, ?, 'PACKED', ?, 'SENT')";
-            PreparedStatement psSms = con.prepareStatement(smsSql);
-            psSms.setInt(1, selectedOrder.getOrderId());
-            psSms.setInt(2, selectedOrder.getCustomerId());
-            psSms.setString(3, selectedOrder.getCustomerPhone());
-            psSms.setString(4, smsBody);
-            psSms.executeUpdate();
-            psSms.close();
-
             // Commit transaction
             con.commit();
             con.setAutoCommit(true);
 
             showAlert(Alert.AlertType.INFORMATION, "Order Packed Successfully",
                     "Order " + selectedOrder.getOrderNumber() + " marked as PACKED!\n" +
-                    "Packages: " + packageCount + " (" + weight + " kg)\n\n" +
-                    "📲 AUTO-SMS TRIGGERED:\n" +
-                    "Recipient: " + selectedOrder.getCustomerPhone() + "\n" +
-                    "Message: \"" + smsBody + "\"");
+                    "Packages: " + packageCount + " (" + weight + " kg)");
 
             // Refresh views
             loadPackingKpis();

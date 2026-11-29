@@ -242,7 +242,7 @@
                             <VBox spacing="4"
                                   style="-fx-background-color: #FFF9E6; -fx-background-radius: 8; -fx-padding: 10; -fx-border-color: #FFE6A0; -fx-border-radius: 8;">
                                 <Label text="💡 Note for Operators:" style="-fx-font-size: 11px; -fx-font-weight: 700; -fx-text-fill: #856404;"/>
-                                <Label text="After clicking Finish, the order moves to Packing and triggers automatic SMS notification to the customer." wrapText="true"
+                                <Label text="After clicking Finish, the order moves to Packing for boxing and dispatch preparation." wrapText="true"
                                        style="-fx-font-size: 11px; -fx-text-fill: #856404;"/>
                             </VBox>
 

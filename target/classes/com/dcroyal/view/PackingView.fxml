@@ -6,7 +6,7 @@
 
 <!--
     PackingView.fxml
-    Order Packing, Delivery Slip Generation, and Customer Auto-SMS Notification Screen
+    Order Packing and Delivery Slip Generation Screen
     Controller: com.dcroyal.controller.PackingController
 -->
 <BorderPane
@@ -207,7 +207,7 @@
                                     </VBox>
 
                                     <!-- Complete Packing Button -->
-                                    <Button fx:id="packOrderButton" text="📦   Complete Packing &amp; Auto-SMS" disable="true"
+                                    <Button fx:id="packOrderButton" text="📦   Complete Packing" disable="true"
                                             maxWidth="Infinity" prefHeight="44"
                                             onAction="#handlePackOrder"
                                             style="
@@ -223,14 +223,6 @@
                                             maxWidth="Infinity" prefHeight="36"
                                             onAction="#handlePrintSlip"
                                             style="-fx-background-color: #07768F; -fx-text-fill: white; -fx-font-weight: 700; -fx-background-radius: 8; -fx-cursor: hand;"/>
-
-                                    <!-- SMS Info Badge -->
-                                    <VBox spacing="4"
-                                          style="-fx-background-color: #EBF8FF; -fx-background-radius: 8; -fx-padding: 10; -fx-border-color: #BEE3F8; -fx-border-radius: 8;">
-                                        <Label text="📲 Auto-SMS Notification:" style="-fx-font-size: 11px; -fx-font-weight: 700; -fx-text-fill: #2B6CB0;"/>
-                                        <Label text="Packing confirmation sends an automated SMS alert directly to the customer's phone number with order details." wrapText="true"
-                                               style="-fx-font-size: 11px; -fx-text-fill: #2B6CB0;"/>
-                                    </VBox>
 
                                 </VBox>
 

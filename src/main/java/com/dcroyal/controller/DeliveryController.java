@@ -27,7 +27,7 @@ import java.util.List;
 /**
  * DeliveryController.java
  * Handles island-wide delivery assignments, driver dispatch,
- * automated delivery SMS alerts, and delivery route sheets.
+ * and delivery route sheets.
  */
 public class DeliveryController {
 
@@ -331,7 +331,7 @@ public class DeliveryController {
     }
 
     // ============================================================
-    // ACTION 1: DISPATCH / IN TRANSIT (AUTO-SMS TRIGGERED)
+    // ACTION 1: DISPATCH / IN TRANSIT
     // ============================================================
     @FXML
     private void handleDispatch() {
@@ -356,30 +356,12 @@ public class DeliveryController {
             ps2.executeUpdate();
             ps2.close();
 
-            // 3. Dispatch Auto-SMS
-            String smsBody = "Dear " + selectedDelivery.getRecipientName() + ", your DC Royal Printing order (" +
-                             selectedDelivery.getOrderNumber() + ") is now OUT FOR DELIVERY with our driver " +
-                             selectedDelivery.getDriverName() + "! Helpline: 011-2345678.";
-
-            String sql3 = "INSERT INTO sms_notifications (order_id, customer_id, phone_number, trigger_status, message_body, delivery_state) " +
-                          "VALUES (?, (SELECT customer_id FROM orders WHERE order_id = ?), ?, 'OUT_FOR_DELIVERY', ?, 'SENT')";
-            PreparedStatement ps3 = con.prepareStatement(sql3);
-            ps3.setInt(1, selectedDelivery.getOrderId());
-            ps3.setInt(2, selectedDelivery.getOrderId());
-            ps3.setString(3, selectedDelivery.getRecipientPhone());
-            ps3.setString(4, smsBody);
-            ps3.executeUpdate();
-            ps3.close();
-
             // Commit transaction
             con.commit();
             con.setAutoCommit(true);
 
             showAlert(Alert.AlertType.INFORMATION, "Dispatch Confirmed",
-                    "Order " + selectedDelivery.getOrderNumber() + " is now IN TRANSIT!\n\n" +
-                    "📲 AUTO-SMS TRIGGERED:\n" +
-                    "Recipient: " + selectedDelivery.getRecipientPhone() + "\n" +
-                    "Message: \"" + smsBody + "\"");
+                    "Order " + selectedDelivery.getOrderNumber() + " is now IN TRANSIT with driver " + selectedDelivery.getDriverName() + ".");
 
             loadDeliveryKpis();
             loadAllDeliveries();
@@ -394,7 +376,7 @@ public class DeliveryController {
     }
 
     // ============================================================
-    // ACTION 2: MARK AS DELIVERED (AUTO-SMS TRIGGERED)
+    // ACTION 2: MARK AS DELIVERED
     // ============================================================
     @FXML
     private void handleMarkDelivered() {
@@ -419,30 +401,12 @@ public class DeliveryController {
             ps2.executeUpdate();
             ps2.close();
 
-            // 3. Dispatch Delivery Success SMS
-            String smsBody = "Dear " + selectedDelivery.getRecipientName() + ", your DC Royal Printing order (" +
-                             selectedDelivery.getOrderNumber() + ") has been DELIVERED successfully! " +
-                             "Thank you for choosing DC Royal Printing.";
-
-            String sql3 = "INSERT INTO sms_notifications (order_id, customer_id, phone_number, trigger_status, message_body, delivery_state) " +
-                          "VALUES (?, (SELECT customer_id FROM orders WHERE order_id = ?), ?, 'DELIVERED', ?, 'SENT')";
-            PreparedStatement ps3 = con.prepareStatement(sql3);
-            ps3.setInt(1, selectedDelivery.getOrderId());
-            ps3.setInt(2, selectedDelivery.getOrderId());
-            ps3.setString(3, selectedDelivery.getRecipientPhone());
-            ps3.setString(4, smsBody);
-            ps3.executeUpdate();
-            ps3.close();
-
             // Commit transaction
             con.commit();
             con.setAutoCommit(true);
 
             showAlert(Alert.AlertType.INFORMATION, "Delivered Successfully",
-                    "Order " + selectedDelivery.getOrderNumber() + " marked as DELIVERED!\n\n" +
-                    "📲 AUTO-SMS TRIGGERED:\n" +
-                    "Recipient: " + selectedDelivery.getRecipientPhone() + "\n" +
-                    "Message: \"" + smsBody + "\"");
+                    "Order " + selectedDelivery.getOrderNumber() + " has been marked as DELIVERED successfully.");
 
             loadDeliveryKpis();
             loadAllDeliveries();
