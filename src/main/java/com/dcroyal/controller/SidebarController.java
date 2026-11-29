@@ -82,7 +82,6 @@ public class SidebarController {
                     {"👷   Employees",    "EMPLOYEES"},
                     {"💰   Salary",       "SALARY"},
                     {"💳   Expenses",     "EXPENSES"},
-                    {"📊   Reports",      "REPORTS"},
                     {"👤   Users",        "USERS"},
                     {"⚙️   Settings",     "SETTINGS"},
                     {"🚪   Logout",       "LOGOUT"}
@@ -96,7 +95,6 @@ public class SidebarController {
                     {"📅   Attendance",   "ATTENDANCE"},
                     {"💰   Salary",       "SALARY"},
                     {"💳   Expenses",     "EXPENSES"},
-                    {"📊   Reports",      "REPORTS"},
                     {"🚪   Logout",       "LOGOUT"}
                 };
             case "COUNTER_STAFF":
@@ -126,21 +124,18 @@ public class SidebarController {
                 return new String[][]{
                     {"🏠   Dashboard",    "DASHBOARD"},
                     {"📦   Inventory",    "INVENTORY"},
-                    {"📊   Stock Report", "STOCK_REPORT"},
                     {"🚪   Logout",       "LOGOUT"}
                 };
             case "PACKING_STAFF":
                 return new String[][]{
                     {"🏠   Dashboard",    "DASHBOARD"},
                     {"📫   Pack Orders",  "PACK_ORDERS"},
-                    {"📄   Packing Report","PACKING_REPORT"},
                     {"🚪   Logout",       "LOGOUT"}
                 };
             case "DELIVERY_STAFF":
                 return new String[][]{
                     {"🏠   Dashboard",    "DASHBOARD"},
                     {"🚚   My Deliveries","MY_DELIVERIES"},
-                    {"📄   Delivery Report","DELIVERY_REPORT"},
                     {"🚪   Logout",       "LOGOUT"}
                 };
             default:
@@ -181,11 +176,11 @@ public class SidebarController {
         } else if (screen.equals("STOCK_REQUEST")) {
             navigateTo("/com/dcroyal/view/StockRequestView.fxml",
                     "DC Royal Printing — Stock Request");
-        } else if (screen.equals("INVENTORY") || screen.equals("STOCK_REPORT")) {
+        } else if (screen.equals("INVENTORY")) {
             navigateTo("/com/dcroyal/view/InventoryView.fxml", "DC Royal Printing — Inventory & QR Card Stock Tracking");
-        } else if (screen.equals("PACKING") || screen.equals("PACK_ORDERS") || screen.equals("PACKING_REPORT")) {
+        } else if (screen.equals("PACKING") || screen.equals("PACK_ORDERS")) {
             navigateTo("/com/dcroyal/view/PackingView.fxml", "DC Royal Printing — Packing & Delivery Management");
-        } else if (screen.equals("DELIVERIES") || screen.equals("MY_DELIVERIES") || screen.equals("DELIVERY_REPORT")) {
+        } else if (screen.equals("DELIVERIES") || screen.equals("MY_DELIVERIES")) {
             navigateTo("/com/dcroyal/view/DeliveryView.fxml", "DC Royal Printing — Delivery Management & Driver Routing");
         } else if (screen.equals("EMPLOYEES") || screen.equals("ATTENDANCE")) {
             navigateTo("/com/dcroyal/view/EmployeeView.fxml", "DC Royal Printing — Employee & Attendance Management");

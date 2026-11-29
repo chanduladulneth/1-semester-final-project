@@ -241,13 +241,13 @@
                                         <VBox spacing="8.0" style="-fx-background-color: white; -fx-border-color: #E6E0D3; -fx-border-radius: 8; -fx-background-radius: 8; -fx-padding: 14;">
                                             <Label style="-fx-font-weight: 700; -fx-font-size: 12px; -fx-text-fill: #07768F;" text="1. OWNER (Root Administrator)" />
                                             <Label style="-fx-font-size: 11px; -fx-text-fill: #464955;"
-                                                   text="Full unrestricted access to all 15 modules, financial approvals, salary sign-off, user administration, and system settings." wrapText="true" />
+                                                   text="Full unrestricted access to all modules, financial approvals, salary sign-off, user administration, and system settings." wrapText="true" />
 
                                             <Separator />
 
                                             <Label style="-fx-font-weight: 700; -fx-font-size: 12px; -fx-text-fill: #07768F;" text="2. MANAGER (Operations)" />
                                             <Label style="-fx-font-size: 11px; -fx-text-fill: #464955;"
-                                                   text="Customer management, order intake, staff attendance logging, payroll drafting, expense claims submission, and analytical reports." wrapText="true" />
+                                                   text="Customer management, order intake, staff attendance logging, payroll drafting, and expense claims submission." wrapText="true" />
 
                                             <Separator />
 

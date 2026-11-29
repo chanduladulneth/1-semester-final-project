@@ -27,7 +27,7 @@ import java.util.List;
 /**
  * DeliveryController.java
  * Handles island-wide delivery assignments, driver dispatch,
- * automated delivery SMS alerts, and delivery route reports.
+ * automated delivery SMS alerts, and delivery route sheets.
  */
 public class DeliveryController {
 

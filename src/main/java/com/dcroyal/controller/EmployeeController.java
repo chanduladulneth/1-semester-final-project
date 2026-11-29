@@ -102,7 +102,7 @@ public class EmployeeController {
 
     @FXML private Button recordAttendanceButton;
     @FXML private Button markAllPresentButton;
-    @FXML private Button printAttendanceReportButton;
+    @FXML private Button printAttendanceSheetButton;
 
     // ============================================================
     // DATA LISTS & MAPPINGS
@@ -880,16 +880,16 @@ public class EmployeeController {
     }
 
     // ============================================================
-    // TAB 2: PRINT DAILY ATTENDANCE REPORT
+    // TAB 2: PRINT DAILY ATTENDANCE SHEET
     // ============================================================
     @FXML
-    private void handlePrintAttendanceReport() {
+    private void handlePrintAttendanceSheet() {
         LocalDate date = attendanceDatePicker.getValue();
         if (date == null) date = LocalDate.now();
 
-        Stage reportStage = new Stage();
-        reportStage.initModality(Modality.APPLICATION_MODAL);
-        reportStage.setTitle("DC Royal Printing — Daily Attendance Report");
+        Stage sheetStage = new Stage();
+        sheetStage.initModality(Modality.APPLICATION_MODAL);
+        sheetStage.setTitle("DC Royal Printing — Daily Attendance Sheet");
 
         VBox root = new VBox(12);
         root.setPadding(new Insets(24));
@@ -900,7 +900,7 @@ public class EmployeeController {
         Label brand = new Label("DC ROYAL PRINTING");
         brand.setStyle("-fx-font-size: 20px; -fx-font-weight: 700; -fx-text-fill: #14161F;");
 
-        Label sub = new Label("Daily Staff Attendance & Punctuality Report — " + date.toString());
+        Label sub = new Label("Daily Staff Attendance & Punctuality Sheet — " + date.toString());
         sub.setStyle("-fx-font-size: 11px; -fx-text-fill: #62656F; -fx-font-weight: 600;");
 
         Separator sep1 = new Separator();
@@ -960,13 +960,13 @@ public class EmployeeController {
         closeBtn.setMaxWidth(Double.MAX_VALUE);
         closeBtn.setPrefHeight(38);
         closeBtn.setStyle("-fx-background-color: #07768F; -fx-text-fill: white; -fx-font-weight: 700; -fx-background-radius: 8; -fx-cursor: hand;");
-        closeBtn.setOnAction(e -> reportStage.close());
+        closeBtn.setOnAction(e -> sheetStage.close());
 
         root.getChildren().addAll(brand, sub, sep1, rowsBox, sep2, summaryBox, sign, closeBtn);
 
         Scene scene = new Scene(root);
-        reportStage.setScene(scene);
-        reportStage.showAndWait();
+        sheetStage.setScene(scene);
+        sheetStage.showAndWait();
     }
 
     // ============================================================
