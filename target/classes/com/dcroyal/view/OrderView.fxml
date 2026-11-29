@@ -72,20 +72,11 @@
                                     </VBox>
 
                                     <!-- Order Number -->
-                                    <VBox spacing="4" prefWidth="180">
+                                    <VBox spacing="4" prefWidth="200">
                                         <Label text="Order Number"
                                                style="-fx-font-size: 12px; -fx-font-weight: 700; -fx-text-fill: #15171F;"/>
                                         <TextField fx:id="orderNumberField" editable="false" prefHeight="36"
                                                    style="-fx-background-color: #F1EFEA; -fx-font-weight: 700; -fx-text-fill: #07768F; -fx-border-color: #E6E0D3; -fx-border-radius: 8; -fx-background-radius: 8;"/>
-                                    </VBox>
-
-                                    <!-- QR Code Token -->
-                                    <VBox spacing="4" prefWidth="200" alignment="CENTER_LEFT">
-                                        <Label text="QR Code Token"
-                                               style="-fx-font-size: 12px; -fx-font-weight: 700; -fx-text-fill: #15171F;"/>
-                                        <Label fx:id="qrTokenLabel" text="QR-ORD-..."
-                                               prefHeight="36" maxWidth="Infinity" alignment="CENTER"
-                                               style="-fx-background-color: #F6F3EC; -fx-font-weight: 700; -fx-text-fill: #14161F; -fx-border-color: #E6E0D3; -fx-border-radius: 8; -fx-background-radius: 8; -fx-font-size: 11px;"/>
                                     </VBox>
 
                                     <!-- Due Date -->
@@ -318,7 +309,7 @@
 
                                 <Region HBox.hgrow="ALWAYS"/>
 
-                                <TextField fx:id="searchOrderField" promptText="🔍  Search by order #, QR, or customer..."
+                                <TextField fx:id="searchOrderField" promptText="🔍  Search by order # or customer..."
                                            prefWidth="320" prefHeight="36"
                                            style="-fx-background-color: white; -fx-border-color: #E6E0D3; -fx-border-radius: 6; -fx-padding: 0 10;"/>
 
@@ -331,7 +322,6 @@
                                        style="-fx-background-color: transparent; -fx-border-color: #E6E0D3; -fx-border-radius: 8;">
                                 <columns>
                                     <TableColumn fx:id="colOrderNumber" text="Order #" prefWidth="120"/>
-                                    <TableColumn fx:id="colOrderQr" text="QR Token" prefWidth="140"/>
                                     <TableColumn fx:id="colOrderCustomer" text="Customer" prefWidth="160"/>
                                     <TableColumn fx:id="colOrderPhone" text="Phone" prefWidth="110"/>
                                     <TableColumn fx:id="colOrderTotal" text="Total (LKR)" prefWidth="100"/>

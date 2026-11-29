@@ -253,7 +253,7 @@
 
                                             <Label style="-fx-font-weight: 700; -fx-font-size: 12px; -fx-text-fill: #07768F;" text="3. COUNTER STAFF (Front Desk)" />
                                             <Label style="-fx-font-size: 11px; -fx-text-fill: #464955;"
-                                                   text="Order creation, multi-item pricing calculator, billing, receipt printing, and customer QR card lookup." wrapText="true" />
+                                                   text="Order creation, multi-item pricing calculator, billing, and receipt printing." wrapText="true" />
 
                                             <Separator />
 
@@ -265,7 +265,7 @@
 
                                             <Label style="-fx-font-weight: 700; -fx-font-size: 12px; -fx-text-fill: #07768F;" text="5. PRINTER OPERATOR (Floor)" />
                                             <Label style="-fx-font-size: 11px; -fx-text-fill: #464955;"
-                                                   text="Production print queue, job status progression (START, FINISH), and physical QR Access Card material consumption." wrapText="true" />
+                                                   text="Production print queue, job status progression (START, FINISH), and workshop material consumption." wrapText="true" />
 
                                             <Separator />
 

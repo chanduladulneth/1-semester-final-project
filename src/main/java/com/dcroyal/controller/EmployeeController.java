@@ -713,7 +713,7 @@ public class EmployeeController {
         detailsGrid.add(new Label("NIC:"), 0, 3);
         detailsGrid.add(new Label(selectedEmployee.getNic()), 1, 3);
 
-        Label qrSimulation = new Label("[ QR / BARCODE: DC-EMP-00" + selectedEmployee.getUserId() + " ]");
+        Label qrSimulation = new Label("[ ID BADGE: DC-EMP-00" + selectedEmployee.getUserId() + " ]");
         qrSimulation.setStyle("-fx-font-family: 'Courier New', monospace; -fx-font-size: 12px; -fx-font-weight: 700; " +
                               "-fx-text-fill: #62656F; -fx-padding: 10; -fx-background-color: #F6F3EC; -fx-background-radius: 8;");
 

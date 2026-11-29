@@ -347,7 +347,7 @@ public class PackingController {
     }
 
     // ============================================================
-    // ACTION: VIEW / PRINT PACKING SLIP & QR BADGE
+    // ACTION: VIEW / PRINT PACKING SLIP
     // ============================================================
     @FXML
     private void handlePrintSlip() {
@@ -374,7 +374,6 @@ public class PackingController {
         VBox meta = new VBox(6);
         meta.getChildren().addAll(
             new Label("Order Number  : " + selectedOrder.getOrderNumber()),
-            new Label("QR Token      : " + selectedOrder.getQrCodeToken()),
             new Label("Customer      : " + selectedOrder.getCustomerName()),
             new Label("Phone         : " + selectedOrder.getCustomerPhone()),
             new Label("Delivery Type : " + selectedOrder.getDeliveryRequired()),
@@ -385,14 +384,14 @@ public class PackingController {
 
         Separator sep2 = new Separator();
 
-        VBox qrBox = new VBox(6);
-        qrBox.setAlignment(Pos.CENTER);
-        qrBox.setStyle("-fx-background-color: #F6F3EC; -fx-background-radius: 10; -fx-padding: 14;");
-        Label qrIcon = new Label("📦 [ QR TRACKING LABEL ]");
-        qrIcon.setStyle("-fx-font-size: 20px; -fx-font-weight: 700; -fx-text-fill: #14161F;");
-        Label qrLabel = new Label(selectedOrder.getQrCodeToken());
-        qrLabel.setStyle("-fx-font-size: 12px; -fx-font-weight: 700; -fx-text-fill: #07768F;");
-        qrBox.getChildren().addAll(qrIcon, qrLabel);
+        VBox labelBox = new VBox(6);
+        labelBox.setAlignment(Pos.CENTER);
+        labelBox.setStyle("-fx-background-color: #F6F3EC; -fx-background-radius: 10; -fx-padding: 14;");
+        Label pkgIcon = new Label("📦 [ DISPATCH PACKAGE ]");
+        pkgIcon.setStyle("-fx-font-size: 18px; -fx-font-weight: 700; -fx-text-fill: #14161F;");
+        Label orderNumLabel = new Label(selectedOrder.getOrderNumber());
+        orderNumLabel.setStyle("-fx-font-size: 13px; -fx-font-weight: 700; -fx-text-fill: #07768F;");
+        labelBox.getChildren().addAll(pkgIcon, orderNumLabel);
 
         Button closeBtn = new Button("✔  Done / Print Slip");
         closeBtn.setMaxWidth(Double.MAX_VALUE);
@@ -400,7 +399,7 @@ public class PackingController {
         closeBtn.setStyle("-fx-background-color: #07768F; -fx-text-fill: white; -fx-font-weight: 700; -fx-background-radius: 8; -fx-cursor: hand;");
         closeBtn.setOnAction(e -> slipStage.close());
 
-        root.getChildren().addAll(brand, sub, sep1, meta, sep2, qrBox, closeBtn);
+        root.getChildren().addAll(brand, sub, sep1, meta, sep2, labelBox, closeBtn);
 
         Scene scene = new Scene(root);
         slipStage.setScene(scene);

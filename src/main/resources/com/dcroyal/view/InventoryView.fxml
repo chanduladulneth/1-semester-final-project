@@ -6,7 +6,7 @@
 
 <!--
     InventoryView.fxml
-    Inventory Management & Physical QR Card Stock Issue Screen
+    Inventory Management & Stock Issue Screen
     Controller: com.dcroyal.controller.InventoryController
 -->
 <BorderPane
@@ -30,7 +30,7 @@
                     <VBox spacing="4" HBox.hgrow="ALWAYS">
                         <Label text="INVENTORY &amp; STOCKS"
                                style="-fx-font-size: 11px; -fx-font-weight: 700; -fx-text-fill: #62656F; -fx-letter-spacing: 1px;"/>
-                        <Label text="Inventory &amp; QR Card Stock Tracking"
+                        <Label text="Inventory &amp; Stock Tracking"
                                style="-fx-font-size: 28px; -fx-font-weight: 700; -fx-text-fill: #15171F;"/>
                     </VBox>
                 </HBox>
@@ -257,12 +257,12 @@
                         </Tab>
 
                         <!-- ============================================== -->
-                        <!-- TAB 2: QR CARD STOCK ISSUE & ACCESS LOGS       -->
+                        <!-- TAB 2: STOCK ISSUE & LOGS                     -->
                         <!-- ============================================== -->
-                        <Tab text="📱  QR Card Stock Issue &amp; Logs">
+                        <Tab text="📦  Stock Issue &amp; Logs">
                             <HBox spacing="16" style="-fx-padding: 14 0 0 0;">
 
-                                <!-- LEFT: QR CARD SCAN & ISSUE FORM -->
+                                <!-- LEFT: STOCK ISSUE FORM -->
                                 <VBox spacing="14" prefWidth="380" minWidth="340"
                                       style="
                                           -fx-background-color: white;
@@ -273,24 +273,15 @@
                                           -fx-padding: 18;
                                           -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.03), 6, 0, 0, 1);">
 
-                                    <Label text="QR Card Access &amp; Stock Issue"
+                                    <Label text="Stock Issue Form"
                                            style="-fx-font-size: 16px; -fx-font-weight: 700; -fx-text-fill: #15171F;"/>
 
-                                    <!-- QR Card Input & Validate -->
+                                    <!-- Issued To / Staff -->
                                     <VBox spacing="4">
-                                        <Label text="Scan / Enter Physical QR Card Token *" style="-fx-font-size: 11px; -fx-font-weight: 700;"/>
-                                        <HBox spacing="8">
-                                            <TextField fx:id="cardQrField" text="DCR-OP-CARD-001" promptText="e.g. DCR-OP-CARD-001"
-                                                       prefHeight="36" HBox.hgrow="ALWAYS"
-                                                       style="-fx-border-color: #E6E0D3; -fx-border-radius: 6; -fx-font-weight: 700; -fx-text-fill: #07768F;"/>
-                                            <Button text="🔍  Validate" onAction="#handleValidateCard" prefHeight="36" prefWidth="100"
-                                                    style="-fx-background-color: #14161F; -fx-text-fill: white; -fx-font-weight: 700; -fx-background-radius: 6; -fx-cursor: hand;"/>
-                                        </HBox>
-                                        <Label fx:id="cardValidationLabel" text="Please validate QR card before issuing items"
-                                               style="-fx-font-size: 11px; -fx-text-fill: #62656F; -fx-font-weight: 600;"/>
+                                        <Label text="Issued To (Operator / Staff) *" style="-fx-font-size: 11px; -fx-font-weight: 600;"/>
+                                        <ComboBox fx:id="issueStaffComboBox" maxWidth="Infinity" prefHeight="34"
+                                                  style="-fx-border-color: #E6E0D3; -fx-border-radius: 6;"/>
                                     </VBox>
-
-                                    <Separator style="-fx-padding: 2 0;"/>
 
                                     <!-- Item Selector -->
                                     <VBox spacing="4">
@@ -321,7 +312,7 @@
                                     </VBox>
 
                                     <!-- Issue Button -->
-                                    <Button fx:id="issueStockButton" text="📤   Issue Stock &amp; Log Entry" disable="true"
+                                    <Button fx:id="issueStockButton" text="📤   Issue Stock &amp; Log Entry"
                                             maxWidth="Infinity" prefHeight="42"
                                             onAction="#handleIssueStock"
                                             style="
@@ -332,12 +323,12 @@
                                                 -fx-background-radius: 8;
                                                 -fx-cursor: hand;"/>
 
-                                    <Label text="Every QR card issue automatically deducts inventory and registers an audit log." wrapText="true"
+                                    <Label text="Every stock issue automatically deducts inventory and registers an audit log." wrapText="true"
                                            style="-fx-font-size: 11px; -fx-text-fill: #62656F; -fx-text-alignment: center;"/>
 
                                 </VBox>
 
-                                <!-- RIGHT: QR INVENTORY AUDIT LOGS -->
+                                <!-- RIGHT: INVENTORY AUDIT LOGS -->
                                 <VBox spacing="12" HBox.hgrow="ALWAYS"
                                       style="
                                           -fx-background-color: white;
@@ -348,7 +339,7 @@
                                           -fx-padding: 18;
                                           -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.03), 6, 0, 0, 1);">
 
-                                    <Label text="QR Card Stock Issue Audit Trail"
+                                    <Label text="Stock Issue Audit Trail"
                                            style="-fx-font-size: 16px; -fx-font-weight: 700; -fx-text-fill: #15171F;"/>
 
                                     <Separator style="-fx-padding: 2 0;"/>
@@ -357,8 +348,7 @@
                                                style="-fx-background-color: transparent; -fx-border-color: #E6E0D3; -fx-border-radius: 8;">
                                         <columns>
                                             <TableColumn fx:id="colLogId" text="Log #" prefWidth="60"/>
-                                            <TableColumn fx:id="colLogOperator" text="Operator" prefWidth="130"/>
-                                            <TableColumn fx:id="colLogCard" text="Card Token" prefWidth="130"/>
+                                            <TableColumn fx:id="colLogOperator" text="Issued To" prefWidth="130"/>
                                             <TableColumn fx:id="colLogItem" text="Item Issued" prefWidth="180"/>
                                             <TableColumn fx:id="colLogQty" text="Qty" prefWidth="65"/>
                                             <TableColumn fx:id="colLogUnit" text="Unit" prefWidth="60"/>

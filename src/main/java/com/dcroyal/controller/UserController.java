@@ -201,7 +201,7 @@ public class UserController {
         } catch (SQLException e) {
             System.out.println("Error loading roles: " + e.getMessage());
         }
-    }
+    } 
 
     // ============================================================
     // LOAD ALL USERS

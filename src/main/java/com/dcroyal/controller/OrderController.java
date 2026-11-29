@@ -38,7 +38,6 @@ public class OrderController {
     @FXML private ComboBox<String> customerComboBox;
     @FXML private Label            customerInfoLabel;
     @FXML private TextField        orderNumberField;
-    @FXML private Label            qrTokenLabel;
     @FXML private DatePicker       dueDatePicker;
 
     // Item Entry
@@ -79,7 +78,6 @@ public class OrderController {
     // ============================================================
     @FXML private TableView<OrderTM> ordersTable;
     @FXML private TableColumn<OrderTM, String> colOrderNumber;
-    @FXML private TableColumn<OrderTM, String> colOrderQr;
     @FXML private TableColumn<OrderTM, String> colOrderCustomer;
     @FXML private TableColumn<OrderTM, String> colOrderPhone;
     @FXML private TableColumn<OrderTM, Double> colOrderTotal;
@@ -117,7 +115,6 @@ public class OrderController {
 
         // Setup Orders History table columns
         colOrderNumber.setCellValueFactory(new PropertyValueFactory<>("orderNumber"));
-        colOrderQr.setCellValueFactory(new PropertyValueFactory<>("qrCodeToken"));
         colOrderCustomer.setCellValueFactory(new PropertyValueFactory<>("customerName"));
         colOrderPhone.setCellValueFactory(new PropertyValueFactory<>("customerPhone"));
         colOrderTotal.setCellValueFactory(new PropertyValueFactory<>("totalAmount"));
@@ -132,7 +129,7 @@ public class OrderController {
         // Load customers into dropdown
         loadCustomers();
 
-        // Auto-generate next order number & QR token
+        // Auto-generate next order number
         generateNextOrderNumber();
 
         // Default due date = today + 2 days
@@ -269,7 +266,7 @@ public class OrderController {
     }
 
     // ============================================================
-    // AUTO GENERATE NEXT ORDER NUMBER & QR TOKEN
+    // AUTO GENERATE NEXT ORDER NUMBER
     // ============================================================
     private void generateNextOrderNumber() {
         int currentYear = LocalDate.now().getYear();
@@ -288,21 +285,17 @@ public class OrderController {
                     int nextNum = Integer.parseInt(parts[2]) + 1;
                     String newOrderNo = String.format("ORD-%d-%04d", currentYear, nextNum);
                     orderNumberField.setText(newOrderNo);
-                    qrTokenLabel.setText("QR-" + newOrderNo);
                 } else {
                     orderNumberField.setText("ORD-" + currentYear + "-0001");
-                    qrTokenLabel.setText("QR-ORD-" + currentYear + "-0001");
                 }
             } else {
                 orderNumberField.setText("ORD-" + currentYear + "-0001");
-                qrTokenLabel.setText("QR-ORD-" + currentYear + "-0001");
             }
             rs.close();
             ps.close();
 
         } catch (Exception e) {
             orderNumberField.setText("ORD-" + currentYear + "-0001");
-            qrTokenLabel.setText("QR-ORD-" + currentYear + "-0001");
         }
     }
 
@@ -455,7 +448,6 @@ public class OrderController {
 
         int customerId = customerIdList.get(selectedCustomerIdx);
         String orderNumber = orderNumberField.getText().trim();
-        String qrToken = qrTokenLabel.getText().trim();
         LocalDate dueDate = dueDatePicker.getValue() != null ? dueDatePicker.getValue() : LocalDate.now().plusDays(2);
         boolean deliveryReq = deliveryCheckBox.isSelected();
         String deliveryCity = deliveryCityField.getText().trim();
@@ -489,7 +481,7 @@ public class OrderController {
 
             PreparedStatement psOrder = con.prepareStatement(orderSql, Statement.RETURN_GENERATED_KEYS);
             psOrder.setString(1, orderNumber);
-            psOrder.setString(2, qrToken);
+            psOrder.setString(2, "");
             psOrder.setInt(3, customerId);
             psOrder.setInt(4, userId);
             psOrder.setBoolean(5, deliveryReq);
@@ -534,7 +526,7 @@ public class OrderController {
             con.setAutoCommit(true);
 
             // Show Bill / Receipt Preview Dialog
-            showReceiptPreview(orderNumber, qrToken, customerComboBox.getValue(), paymentStatus);
+            showReceiptPreview(orderNumber, customerComboBox.getValue(), paymentStatus);
 
             // Reset order inputs
             handleResetOrder();
@@ -551,12 +543,12 @@ public class OrderController {
     }
 
     // ============================================================
-    // BILL / RECEIPT PREVIEW DIALOG WITH QR CODE SPEC
+    // BILL / RECEIPT PREVIEW DIALOG
     // ============================================================
-    private void showReceiptPreview(String orderNumber, String qrToken, String customerStr, String payStatus) {
+    private void showReceiptPreview(String orderNumber, String customerStr, String payStatus) {
         Stage receiptStage = new Stage();
         receiptStage.initModality(Modality.APPLICATION_MODAL);
-        receiptStage.setTitle("DC Royal Printing — Bill & QR Receipt (" + orderNumber + ")");
+        receiptStage.setTitle("DC Royal Printing — Bill & Receipt (" + orderNumber + ")");
 
         VBox root = new VBox(14);
         root.setPadding(new Insets(26));
@@ -568,7 +560,7 @@ public class OrderController {
         Label brand = new Label("DC ROYAL PRINTING");
         brand.setStyle("-fx-font-size: 20px; -fx-font-weight: 700; -fx-text-fill: #14161F;");
 
-        Label sub = new Label("Official Customer Invoice & QR Bill");
+        Label sub = new Label("Official Customer Invoice & Bill");
         sub.setStyle("-fx-font-size: 11px; -fx-text-fill: #62656F; -fx-font-weight: 600;");
 
         Separator sep1 = new Separator();
@@ -577,7 +569,6 @@ public class OrderController {
         VBox meta = new VBox(4);
         meta.getChildren().addAll(
             new Label("Invoice No  : " + orderNumber),
-            new Label("QR Token    : " + qrToken),
             new Label("Customer    : " + customerStr),
             new Label("Date        : " + LocalDate.now().toString()),
             new Label("Payment     : " + payStatus)
@@ -612,16 +603,6 @@ public class OrderController {
         );
         totalsBox.setStyle("-fx-font-size: 13px; -fx-font-weight: 700; -fx-text-fill: #07768F;");
 
-        // QR Code Simulated Badge
-        VBox qrBox = new VBox(6);
-        qrBox.setAlignment(Pos.CENTER);
-        qrBox.setStyle("-fx-background-color: #F6F3EC; -fx-background-radius: 10; -fx-padding: 12;");
-        Label qrIcon = new Label("📱 [ QR CODE ]");
-        qrIcon.setStyle("-fx-font-size: 22px; -fx-font-weight: 700; -fx-text-fill: #14161F;");
-        Label qrLabel = new Label(qrToken);
-        qrLabel.setStyle("-fx-font-size: 11px; -fx-font-weight: 700; -fx-text-fill: #07768F;");
-        qrBox.getChildren().addAll(qrIcon, qrLabel);
-
         // Close Button
         Button closeBtn = new Button("✔  Done / Print Receipt");
         closeBtn.setMaxWidth(Double.MAX_VALUE);
@@ -629,7 +610,7 @@ public class OrderController {
         closeBtn.setStyle("-fx-background-color: #07768F; -fx-text-fill: white; -fx-font-weight: 700; -fx-background-radius: 8; -fx-cursor: hand;");
         closeBtn.setOnAction(e -> receiptStage.close());
 
-        root.getChildren().addAll(brand, sub, sep1, meta, sep2, itemsBox, sep3, totalsBox, qrBox, closeBtn);
+        root.getChildren().addAll(brand, sub, sep1, meta, sep2, itemsBox, sep3, totalsBox, closeBtn);
 
         Scene scene = new Scene(root);
         receiptStage.setScene(scene);
@@ -775,7 +756,6 @@ public class OrderController {
                 }
                 String filter = newValue.toLowerCase().trim();
                 return order.getOrderNumber().toLowerCase().contains(filter) ||
-                       order.getQrCodeToken().toLowerCase().contains(filter) ||
                        order.getCustomerName().toLowerCase().contains(filter) ||
                        order.getCustomerPhone().contains(filter);
             });

@@ -103,7 +103,6 @@ public class SidebarController {
                     {"👥   Customers",    "CUSTOMERS"},
                     {"➕   New Order",    "NEW_ORDER"},
                     {"📋   Orders",       "ORDERS"},
-                    {"🔍   QR Scan",      "QR_SCAN"},
                     {"🚪   Logout",       "LOGOUT"}
                 };
             case "DESIGNER":
@@ -177,7 +176,7 @@ public class SidebarController {
             navigateTo("/com/dcroyal/view/StockRequestView.fxml",
                     "DC Royal Printing — Stock Request");
         } else if (screen.equals("INVENTORY")) {
-            navigateTo("/com/dcroyal/view/InventoryView.fxml", "DC Royal Printing — Inventory & QR Card Stock Tracking");
+            navigateTo("/com/dcroyal/view/InventoryView.fxml", "DC Royal Printing — Inventory & Stock Tracking");
         } else if (screen.equals("PACKING") || screen.equals("PACK_ORDERS")) {
             navigateTo("/com/dcroyal/view/PackingView.fxml", "DC Royal Printing — Packing & Delivery Management");
         } else if (screen.equals("DELIVERIES") || screen.equals("MY_DELIVERIES")) {
