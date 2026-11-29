@@ -1,5 +1,5 @@
 com\dcroyal\tm\package-info.class
-com\dcroyal\controller\LoginController.class
 com\dcroyal\util\ReportUtil.class
 com\dcroyal\controller\StockRequestController.class
+com\dcroyal\controller\LoginController.class
 com\dcroyal\dto\package-info.class

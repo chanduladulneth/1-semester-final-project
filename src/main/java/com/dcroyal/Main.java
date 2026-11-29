@@ -16,7 +16,6 @@ public class Main extends Application {
                 Main.class.getResource("/com/dcroyal/view/login.fxml")
         );
 
-        // Use the dimensions defined by the login FXML.
         Scene scene = new Scene(loader.load());
 
         // Apply the CSS stylesheet to the scene
@@ -27,7 +26,12 @@ public class Main extends Application {
         // Set window title and show
         stage.setTitle("DC Royal Printing — Staff Login");
         stage.setScene(scene);
-        stage.setResizable(false);
+        stage.setMinWidth(960);
+        stage.setMinHeight(640);
+        stage.setWidth(1180);
+        stage.setHeight(760);
+        stage.setResizable(true);
+        stage.setMaximized(true);
         stage.show();
     }
 

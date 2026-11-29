@@ -1,328 +1,388 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.geometry.Insets?>
-<?import javafx.scene.control.*?>
-<?import javafx.scene.layout.*?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.CheckBox?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.DatePicker?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.control.Tab?>
+<?import javafx.scene.control.TabPane?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.control.PasswordField?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
 
-<BorderPane prefHeight="800.0" prefWidth="1280.0"
-            style="-fx-background-color: #F6F3EC; -fx-font-family: 'Segoe UI', sans-serif;"
-            xmlns="http://javafx.com/javafx/8" xmlns:fx="http://javafx.com/fxml/1"
-            fx:controller="com.dcroyal.controller.EmployeeController">
+<!--
+    EmployeeView.fxml
+    Staff Directory, Credentials, Payroll Base & Daily Attendance Management
+    Controller: com.dcroyal.controller.EmployeeController
+-->
+<BorderPane
+    xmlns="http://javafx.com/javafx/21"
+    xmlns:fx="http://javafx.com/fxml/1"
+    fx:controller="com.dcroyal.controller.EmployeeController"
+    style="-fx-background-color: #F6F3EC;">
 
     <!-- Left Navigation Sidebar -->
     <left>
-        <fx:include source="Sidebar.fxml" />
+        <fx:include source="Sidebar.fxml"/>
     </left>
 
     <!-- Main Content Area -->
     <center>
-        <VBox spacing="16.0" style="-fx-background-color: #F6F3EC;">
-            <padding>
-                <Insets bottom="20.0" left="24.0" right="24.0" top="20.0" />
-            </padding>
+        <BorderPane style="-fx-background-color: #F6F3EC;">
 
             <!-- Top Header -->
-            <HBox alignment="CENTER_LEFT" spacing="16.0">
-                <VBox spacing="2.0">
-                    <Label style="-fx-font-size: 22px; -fx-font-weight: 700; -fx-text-fill: #15171F;"
-                           text="Employee &amp; Attendance Management" />
-                    <Label style="-fx-font-size: 13px; -fx-text-fill: #62656F;"
-                           text="Staff profiles, role assignments, credentials, payroll base &amp; daily attendance logging" />
-                </VBox>
-                <HBox alignment="CENTER_RIGHT" spacing="12.0" HBox.hgrow="ALWAYS">
-                    <Button onAction="#handleRefresh"
-                            style="-fx-background-color: white; -fx-border-color: #E6E0D3; -fx-border-radius: 8; -fx-background-radius: 8; -fx-padding: 8 16; -fx-font-weight: 600; -fx-text-fill: #15171F; -fx-cursor: hand;"
-                            text="🔄  Refresh Data" />
-                </HBox>
-            </HBox>
+            <top>
+                <HBox alignment="CENTER_LEFT" spacing="16" styleClass="page-header">
+                    <VBox spacing="3" HBox.hgrow="ALWAYS">
+                        <Label text="HUMAN RESOURCES  •  WORKFORCE &amp; ATTENDANCE" styleClass="page-breadcrumb"/>
+                        <Label text="Employee &amp; Attendance Management" styleClass="page-title"/>
+                        <Label text="Staff profiles, role assignments, credentials, payroll base, and daily attendance logging" styleClass="page-subtitle"/>
+                    </VBox>
 
-            <!-- Center Content ScrollPane -->
-            <ScrollPane fitToWidth="true" style="-fx-background-color: transparent; -fx-background: transparent; -fx-border-color: transparent;" VBox.vgrow="ALWAYS">
-                <VBox spacing="16.0">
+                    <Button text="🔄  Refresh Data"
+                            onAction="#handleRefresh"
+                            prefHeight="38"
+                            styleClass="btn-secondary"/>
+                </HBox>
+            </top>
+
+            <!-- Center Content -->
+            <center>
+                <VBox spacing="16" style="-fx-padding: 4 28 24 28; -fx-background-color: #F6F3EC;">
 
                     <!-- ROW 1: 4 KPI CARDS -->
-                    <HBox spacing="16.0">
+                    <HBox spacing="16">
                         <!-- KPI 1: Active Staff -->
-                        <VBox spacing="6.0" style="-fx-background-color: white; -fx-border-color: #E6E0D3; -fx-border-radius: 12; -fx-background-radius: 12; -fx-padding: 16;" HBox.hgrow="ALWAYS">
-                            <HBox alignment="CENTER_LEFT" spacing="8.0">
-                                <Label style="-fx-font-size: 12px; -fx-font-weight: 600; -fx-text-fill: #62656F; -fx-text-transform: uppercase;"
-                                       text="ACTIVE STAFF" />
-                                <Label style="-fx-background-color: #D8F1F7; -fx-text-fill: #07768F; -fx-font-size: 10px; -fx-font-weight: 700; -fx-padding: 2 6; -fx-background-radius: 4;"
-                                       text="USERS" />
+                        <VBox spacing="5" HBox.hgrow="ALWAYS" styleClass="kpi-card">
+                            <HBox alignment="CENTER_LEFT" spacing="8">
+                                <Label text="ACTIVE STAFF" styleClass="field-label"/>
+                                <Label text="USERS"
+                                       style="-fx-background-color: #D8F1F7; -fx-text-fill: #07768F; -fx-font-size: 10px; -fx-font-weight: 700; -fx-padding: 2 7; -fx-background-radius: 5;"/>
                             </HBox>
-                            <Label fx:id="totalStaffCountLabel"
-                                   style="-fx-font-size: 26px; -fx-font-weight: 700; -fx-text-fill: #15171F;"
-                                   text="0" />
-                            <Label style="-fx-font-size: 11px; -fx-text-fill: #8A8D98;"
-                                   text="Total active workforce" />
+                            <Label fx:id="totalStaffCountLabel" text="0" style="-fx-font-size: 26px; -fx-font-weight: 700; -fx-text-fill: #15171F;"/>
+                            <Label text="Total active workforce" style="-fx-font-size: 11.5px; -fx-text-fill: #62656F;"/>
                         </VBox>
 
                         <!-- KPI 2: Present Today -->
-                        <VBox spacing="6.0" style="-fx-background-color: white; -fx-border-color: #E6E0D3; -fx-border-radius: 12; -fx-background-radius: 12; -fx-padding: 16;" HBox.hgrow="ALWAYS">
-                            <HBox alignment="CENTER_LEFT" spacing="8.0">
-                                <Label style="-fx-font-size: 12px; -fx-font-weight: 600; -fx-text-fill: #62656F; -fx-text-transform: uppercase;"
-                                       text="PRESENT TODAY" />
-                                <Label style="-fx-background-color: #DAF2E3; -fx-text-fill: #1A7A46; -fx-font-size: 10px; -fx-font-weight: 700; -fx-padding: 2 6; -fx-background-radius: 4;"
-                                       text="TODAY" />
+                        <VBox spacing="5" HBox.hgrow="ALWAYS" styleClass="kpi-card">
+                            <HBox alignment="CENTER_LEFT" spacing="8">
+                                <Label text="PRESENT TODAY" styleClass="field-label"/>
+                                <Label text="TODAY"
+                                       style="-fx-background-color: #DAF2E3; -fx-text-fill: #1A7A46; -fx-font-size: 10px; -fx-font-weight: 700; -fx-padding: 2 7; -fx-background-radius: 5;"/>
                             </HBox>
-                            <Label fx:id="presentTodayCountLabel"
-                                   style="-fx-font-size: 26px; -fx-font-weight: 700; -fx-text-fill: #1A7A46;"
-                                   text="0" />
-                            <Label style="-fx-font-size: 11px; -fx-text-fill: #8A8D98;"
-                                   text="Checked-in &amp; on duty" />
+                            <Label fx:id="presentTodayCountLabel" text="0" style="-fx-font-size: 26px; -fx-font-weight: 700; -fx-text-fill: #1A7A46;"/>
+                            <Label text="Checked-in &amp; on duty" style="-fx-font-size: 11.5px; -fx-text-fill: #62656F;"/>
                         </VBox>
 
                         <!-- KPI 3: Absent / Leave -->
-                        <VBox spacing="6.0" style="-fx-background-color: white; -fx-border-color: #E6E0D3; -fx-border-radius: 12; -fx-background-radius: 12; -fx-padding: 16;" HBox.hgrow="ALWAYS">
-                            <HBox alignment="CENTER_LEFT" spacing="8.0">
-                                <Label style="-fx-font-size: 12px; -fx-font-weight: 600; -fx-text-fill: #62656F; -fx-text-transform: uppercase;"
-                                       text="ABSENT / LEAVE" />
-                                <Label style="-fx-background-color: #FBDDEA; -fx-text-fill: #B8134F; -fx-font-size: 10px; -fx-font-weight: 700; -fx-padding: 2 6; -fx-background-radius: 4;"
-                                       text="STATUS" />
+                        <VBox spacing="5" HBox.hgrow="ALWAYS" styleClass="kpi-card">
+                            <HBox alignment="CENTER_LEFT" spacing="8">
+                                <Label text="ABSENT / LEAVE" styleClass="field-label"/>
+                                <Label text="STATUS"
+                                       style="-fx-background-color: #FBDDEA; -fx-text-fill: #B8134F; -fx-font-size: 10px; -fx-font-weight: 700; -fx-padding: 2 7; -fx-background-radius: 5;"/>
                             </HBox>
-                            <Label fx:id="absentTodayCountLabel"
-                                   style="-fx-font-size: 26px; -fx-font-weight: 700; -fx-text-fill: #B8134F;"
-                                   text="0" />
-                            <Label style="-fx-font-size: 11px; -fx-text-fill: #8A8D98;"
-                                   text="Absent, half-day or leave" />
+                            <Label fx:id="absentTodayCountLabel" text="0" style="-fx-font-size: 26px; -fx-font-weight: 700; -fx-text-fill: #B8134F;"/>
+                            <Label text="Absent, half-day or leave" style="-fx-font-size: 11.5px; -fx-text-fill: #62656F;"/>
                         </VBox>
 
                         <!-- KPI 4: Monthly Payroll Base -->
-                        <VBox spacing="6.0" style="-fx-background-color: white; -fx-border-color: #E6E0D3; -fx-border-radius: 12; -fx-background-radius: 12; -fx-padding: 16;" HBox.hgrow="ALWAYS">
-                            <HBox alignment="CENTER_LEFT" spacing="8.0">
-                                <Label style="-fx-font-size: 12px; -fx-font-weight: 600; -fx-text-fill: #62656F; -fx-text-transform: uppercase;"
-                                       text="MONTHLY BASE SALARY" />
-                                <Label style="-fx-background-color: #FFF0BF; -fx-text-fill: #6B4D00; -fx-font-size: 10px; -fx-font-weight: 700; -fx-padding: 2 6; -fx-background-radius: 4;"
-                                       text="PAYROLL" />
+                        <VBox spacing="5" HBox.hgrow="ALWAYS" styleClass="kpi-card">
+                            <HBox alignment="CENTER_LEFT" spacing="8">
+                                <Label text="MONTHLY BASE SALARY" styleClass="field-label"/>
+                                <Label text="PAYROLL"
+                                       style="-fx-background-color: #FFF0BF; -fx-text-fill: #6B4D00; -fx-font-size: 10px; -fx-font-weight: 700; -fx-padding: 2 7; -fx-background-radius: 5;"/>
                             </HBox>
-                            <Label fx:id="payrollBaseLabel"
-                                   style="-fx-font-size: 22px; -fx-font-weight: 700; -fx-text-fill: #07768F;"
-                                   text="Rs. 0.00" />
-                            <Label style="-fx-font-size: 11px; -fx-text-fill: #8A8D98;"
-                                   text="Combined basic monthly payroll" />
+                            <Label fx:id="payrollBaseLabel" text="Rs. 0.00" style="-fx-font-size: 23px; -fx-font-weight: 700; -fx-text-fill: #087A91;"/>
+                            <Label text="Combined basic monthly payroll" style="-fx-font-size: 11.5px; -fx-text-fill: #62656F;"/>
                         </VBox>
                     </HBox>
 
                     <!-- ROW 2: TABPANE -->
-                    <TabPane style="-fx-background-color: white; -fx-border-color: #E6E0D3; -fx-border-radius: 14; -fx-background-radius: 14;" tabClosingPolicy="UNAVAILABLE">
+                    <TabPane tabClosingPolicy="UNAVAILABLE" VBox.vgrow="ALWAYS">
                         <tabs>
 
                             <!-- TAB 1: STAFF DIRECTORY & PROFILES -->
                             <Tab text="👥  Staff Directory &amp; Roles">
-                                <HBox spacing="18.0" style="-fx-padding: 18;">
+                                <HBox spacing="16">
 
                                     <!-- LEFT: EMPLOYEES TABLE -->
-                                    <VBox spacing="12.0" HBox.hgrow="ALWAYS">
+                                    <VBox spacing="12" HBox.hgrow="ALWAYS" styleClass="card">
                                         <!-- Table Filters -->
-                                        <HBox alignment="CENTER_LEFT" spacing="12.0">
-                                            <TextField fx:id="searchField" prefHeight="38.0" prefWidth="260.0"
-                                                       promptText="🔍  Search by name, role, username, phone..."
-                                                       style="-fx-background-color: #FDFCFA; -fx-border-color: #E6E0D3; -fx-border-radius: 8; -fx-background-radius: 8; -fx-padding: 8 12; -fx-font-size: 13px;" />
+                                        <HBox alignment="CENTER_LEFT" spacing="12">
+                                            <TextField fx:id="searchField"
+                                                       prefHeight="36"
+                                                       prefWidth="280"
+                                                       promptText="🔍  Search by name, role, username, phone..."/>
 
-                                            <Label style="-fx-font-size: 12px; -fx-font-weight: 600; -fx-text-fill: #62656F;"
-                                                   text="Role Filter:" />
-                                            <ComboBox fx:id="roleFilterComboBox" prefHeight="38.0" prefWidth="180.0"
-                                                      style="-fx-background-color: #FDFCFA; -fx-border-color: #E6E0D3; -fx-border-radius: 8; -fx-background-radius: 8;" />
+                                            <Region HBox.hgrow="ALWAYS"/>
+
+                                            <Label text="Role Filter:" style="-fx-font-size: 12px; -fx-font-weight: 700;"/>
+                                            <ComboBox fx:id="roleFilterComboBox" prefHeight="36" prefWidth="185"/>
                                         </HBox>
 
+                                        <Separator/>
+
                                         <!-- TableView -->
-                                        <TableView fx:id="employeeTable" prefHeight="480.0" style="-fx-border-color: #E6E0D3; -fx-border-radius: 8; -fx-background-radius: 8;" VBox.vgrow="ALWAYS">
+                                        <TableView fx:id="employeeTable" VBox.vgrow="ALWAYS">
                                             <columns>
-                                                <TableColumn fx:id="colId" prefWidth="50.0" text="ID" />
-                                                <TableColumn fx:id="colName" prefWidth="150.0" text="Full Name" />
-                                                <TableColumn fx:id="colRole" prefWidth="130.0" text="Role" />
-                                                <TableColumn fx:id="colUsername" prefWidth="150.0" text="Username" />
-                                                <TableColumn fx:id="colPhone" prefWidth="100.0" text="Phone" />
-                                                <TableColumn fx:id="colNic" prefWidth="100.0" text="NIC" />
-                                                <TableColumn fx:id="colBasicSalary" prefWidth="110.0" text="Basic Salary" />
-                                                <TableColumn fx:id="colStatus" prefWidth="80.0" text="Status" />
+                                                <TableColumn fx:id="colId" prefWidth="50" text="ID"/>
+                                                <TableColumn fx:id="colName" prefWidth="150" text="Full Name"/>
+                                                <TableColumn fx:id="colRole" prefWidth="130" text="Role"/>
+                                                <TableColumn fx:id="colUsername" prefWidth="140" text="Username"/>
+                                                <TableColumn fx:id="colPhone" prefWidth="105" text="Phone"/>
+                                                <TableColumn fx:id="colNic" prefWidth="105" text="NIC"/>
+                                                <TableColumn fx:id="colBasicSalary" prefWidth="110" text="Basic Salary"/>
+                                                <TableColumn fx:id="colStatus" prefWidth="80" text="Status"/>
                                             </columns>
+                                            <columnResizePolicy>
+                                                <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+                                            </columnResizePolicy>
                                         </TableView>
                                     </VBox>
 
                                     <!-- RIGHT: STAFF PROFILE FORM -->
-                                    <VBox prefWidth="380.0" spacing="14.0" style="-fx-background-color: #FAF8F3; -fx-border-color: #E6E0D3; -fx-border-radius: 12; -fx-background-radius: 12; -fx-padding: 16;">
-                                        <Label style="-fx-font-size: 16px; -fx-font-weight: 700; -fx-text-fill: #15171F;"
-                                               text="Staff Profile &amp; Access" />
-
-                                        <VBox spacing="4.0">
-                                            <Label style="-fx-font-size: 11px; -fx-font-weight: 600; -fx-text-fill: #62656F;" text="FULL NAME *" />
-                                            <TextField fx:id="nameField" prefHeight="34.0" promptText="e.g. Kasun Perera"
-                                                       style="-fx-background-color: white; -fx-border-color: #CFC8B8; -fx-border-radius: 6; -fx-background-radius: 6;" />
-                                        </VBox>
-
-                                        <VBox spacing="4.0">
-                                            <Label style="-fx-font-size: 11px; -fx-font-weight: 600; -fx-text-fill: #62656F;" text="SYSTEM ROLE *" />
-                                            <ComboBox fx:id="roleComboBox" maxWidth="Infinity" prefHeight="34.0"
-                                                      style="-fx-background-color: white; -fx-border-color: #CFC8B8; -fx-border-radius: 6; -fx-background-radius: 6;" />
-                                        </VBox>
-
-                                        <HBox spacing="10.0">
-                                            <VBox spacing="4.0" HBox.hgrow="ALWAYS">
-                                                <Label style="-fx-font-size: 11px; -fx-font-weight: 600; -fx-text-fill: #62656F;" text="USERNAME *" />
-                                                <TextField fx:id="usernameField" prefHeight="34.0" promptText="Enter username"
-                                                           style="-fx-background-color: white; -fx-border-color: #CFC8B8; -fx-border-radius: 6; -fx-background-radius: 6;" />
+                                    <ScrollPane fitToWidth="true"
+                                                prefWidth="390"
+                                                minWidth="345"
+                                                style="-fx-background-color: transparent; -fx-border-color: transparent; -fx-padding: 0;">
+                                        <VBox spacing="12" styleClass="card">
+                                            <VBox spacing="2">
+                                                <Label text="Staff Profile &amp; Access" styleClass="card-title"/>
+                                                <Label text="Add or update staff details and basic payroll rate" styleClass="card-subtitle"/>
                                             </VBox>
-                                            <VBox spacing="4.0" HBox.hgrow="ALWAYS">
-                                                <Label style="-fx-font-size: 11px; -fx-font-weight: 600; -fx-text-fill: #62656F;" text="PASSWORD" />
-                                                <PasswordField fx:id="passwordField" prefHeight="34.0" promptText="Leave blank for '123'"
-                                                               style="-fx-background-color: white; -fx-border-color: #CFC8B8; -fx-border-radius: 6; -fx-background-radius: 6;" />
-                                            </VBox>
-                                        </HBox>
 
-                                        <HBox spacing="10.0">
-                                            <VBox spacing="4.0" HBox.hgrow="ALWAYS">
-                                                <Label style="-fx-font-size: 11px; -fx-font-weight: 600; -fx-text-fill: #62656F;" text="PHONE NUMBER" />
-                                                <TextField fx:id="phoneField" prefHeight="34.0" promptText="0771234567"
-                                                           style="-fx-background-color: white; -fx-border-color: #CFC8B8; -fx-border-radius: 6; -fx-background-radius: 6;" />
-                                            </VBox>
-                                            <VBox spacing="4.0" HBox.hgrow="ALWAYS">
-                                                <Label style="-fx-font-size: 11px; -fx-font-weight: 600; -fx-text-fill: #62656F;" text="NIC NUMBER" />
-                                                <TextField fx:id="nicField" prefHeight="34.0" promptText="199200000000"
-                                                           style="-fx-background-color: white; -fx-border-color: #CFC8B8; -fx-border-radius: 6; -fx-background-radius: 6;" />
-                                            </VBox>
-                                        </HBox>
+                                            <Separator/>
 
-                                        <HBox alignment="CENTER_LEFT" spacing="10.0">
-                                            <VBox spacing="4.0" HBox.hgrow="ALWAYS">
-                                                <Label style="-fx-font-size: 11px; -fx-font-weight: 600; -fx-text-fill: #62656F;" text="BASIC MONTHLY SALARY (LKR)" />
-                                                <TextField fx:id="basicSalaryField" prefHeight="34.0" promptText="50000.00"
-                                                           style="-fx-background-color: white; -fx-border-color: #CFC8B8; -fx-border-radius: 6; -fx-background-radius: 6;" />
+                                            <VBox spacing="4">
+                                                <Label text="FULL NAME *" styleClass="field-label"/>
+                                                <TextField fx:id="nameField" prefHeight="35" promptText="e.g. Kasun Perera"/>
                                             </VBox>
-                                            <CheckBox fx:id="activeCheckBox" selected="true" style="-fx-font-size: 12px; -fx-font-weight: 600; -fx-padding: 16 0 0 0;" text="Active Staff" />
-                                        </HBox>
 
-                                        <!-- Action Buttons Grid -->
-                                        <VBox spacing="8.0" style="-fx-padding: 6 0 0 0;">
-                                            <HBox spacing="8.0">
-                                                <Button fx:id="addEmployeeButton" maxWidth="Infinity" onAction="#handleAddEmployee" prefHeight="38.0"
-                                                        style="-fx-background-color: #07768F; -fx-text-fill: white; -fx-font-weight: 700; -fx-background-radius: 8; -fx-cursor: hand;"
-                                                        text="➕  Add Employee" HBox.hgrow="ALWAYS" />
+                                            <VBox spacing="4">
+                                                <Label text="SYSTEM ROLE *" styleClass="field-label"/>
+                                                <ComboBox fx:id="roleComboBox" maxWidth="Infinity" prefHeight="35"/>
+                                            </VBox>
 
-                                                <Button fx:id="updateEmployeeButton" disable="true" maxWidth="Infinity" onAction="#handleUpdateEmployee" prefHeight="38.0"
-                                                        style="-fx-background-color: #14161F; -fx-text-fill: white; -fx-font-weight: 700; -fx-background-radius: 8; -fx-cursor: hand;"
-                                                        text="💾  Update Profile" HBox.hgrow="ALWAYS" />
+                                            <HBox spacing="10">
+                                                <VBox spacing="4" HBox.hgrow="ALWAYS">
+                                                    <Label text="USERNAME *" styleClass="field-label"/>
+                                                    <TextField fx:id="usernameField" prefHeight="35" promptText="Enter username"/>
+                                                </VBox>
+                                                <VBox spacing="4" HBox.hgrow="ALWAYS">
+                                                    <Label text="PASSWORD" styleClass="field-label"/>
+                                                    <PasswordField fx:id="passwordField" prefHeight="35" promptText="Leave blank for '123'"/>
+                                                </VBox>
                                             </HBox>
 
-                                            <HBox spacing="8.0">
-                                                <Button fx:id="toggleStatusButton" disable="true" maxWidth="Infinity" onAction="#handleToggleStatus" prefHeight="34.0"
-                                                        style="-fx-background-color: white; -fx-border-color: #B8134F; -fx-text-fill: #B8134F; -fx-font-weight: 600; -fx-background-radius: 8; -fx-border-radius: 8; -fx-cursor: hand;"
-                                                        text="⛔  Deactivate" HBox.hgrow="ALWAYS" />
-
-                                                <Button fx:id="resetPasswordButton" disable="true" maxWidth="Infinity" onAction="#handleResetPassword" prefHeight="34.0"
-                                                        style="-fx-background-color: white; -fx-border-color: #E6E0D3; -fx-text-fill: #15171F; -fx-font-weight: 600; -fx-background-radius: 8; -fx-border-radius: 8; -fx-cursor: hand;"
-                                                        text="🔑  Reset Pass" HBox.hgrow="ALWAYS" />
+                                            <HBox spacing="10">
+                                                <VBox spacing="4" HBox.hgrow="ALWAYS">
+                                                    <Label text="PHONE NUMBER" styleClass="field-label"/>
+                                                    <TextField fx:id="phoneField" prefHeight="35" promptText="0771234567"/>
+                                                </VBox>
+                                                <VBox spacing="4" HBox.hgrow="ALWAYS">
+                                                    <Label text="NIC NUMBER" styleClass="field-label"/>
+                                                    <TextField fx:id="nicField" prefHeight="35" promptText="199200000000"/>
+                                                </VBox>
                                             </HBox>
 
-                                            <HBox spacing="8.0">
-                                                <Button fx:id="printStaffCardButton" disable="true" maxWidth="Infinity" onAction="#handlePrintStaffCard" prefHeight="34.0"
-                                                        style="-fx-background-color: #DAF2E3; -fx-text-fill: #1A7A46; -fx-font-weight: 700; -fx-background-radius: 8; -fx-cursor: hand;"
-                                                        text="🪪  Staff ID Badge" HBox.hgrow="ALWAYS" />
-
-                                                <Button fx:id="clearFormButton" maxWidth="Infinity" onAction="#handleClearForm" prefHeight="34.0"
-                                                        style="-fx-background-color: white; -fx-border-color: #E6E0D3; -fx-text-fill: #62656F; -fx-font-weight: 600; -fx-background-radius: 8; -fx-border-radius: 8; -fx-cursor: hand;"
-                                                        text="🧹  Clear Form" HBox.hgrow="ALWAYS" />
+                                            <HBox alignment="CENTER_LEFT" spacing="12">
+                                                <VBox spacing="4" HBox.hgrow="ALWAYS">
+                                                    <Label text="BASIC MONTHLY SALARY (LKR)" styleClass="field-label"/>
+                                                    <TextField fx:id="basicSalaryField" prefHeight="35" promptText="50000.00"/>
+                                                </VBox>
+                                                <CheckBox fx:id="activeCheckBox"
+                                                          selected="true"
+                                                          text="Active Staff"
+                                                          style="-fx-font-size: 12px; -fx-font-weight: 700; -fx-padding: 16 0 0 0;"/>
                                             </HBox>
+
+                                            <Separator/>
+
+                                            <!-- Action Buttons Grid -->
+                                            <VBox spacing="8">
+                                                <HBox spacing="8">
+                                                    <Button fx:id="addEmployeeButton"
+                                                            maxWidth="Infinity"
+                                                            onAction="#handleAddEmployee"
+                                                            prefHeight="38"
+                                                            text="➕  Add Employee"
+                                                            HBox.hgrow="ALWAYS"
+                                                            styleClass="btn-primary"/>
+
+                                                    <Button fx:id="updateEmployeeButton"
+                                                            disable="true"
+                                                            maxWidth="Infinity"
+                                                            onAction="#handleUpdateEmployee"
+                                                            prefHeight="38"
+                                                            text="💾  Update Profile"
+                                                            HBox.hgrow="ALWAYS"
+                                                            styleClass="btn-dark"/>
+                                                </HBox>
+
+                                                <HBox spacing="8">
+                                                    <Button fx:id="toggleStatusButton"
+                                                            disable="true"
+                                                            maxWidth="Infinity"
+                                                            onAction="#handleToggleStatus"
+                                                            prefHeight="35"
+                                                            text="⛔  Deactivate"
+                                                            HBox.hgrow="ALWAYS"
+                                                            styleClass="btn-danger"/>
+
+                                                    <Button fx:id="resetPasswordButton"
+                                                            disable="true"
+                                                            maxWidth="Infinity"
+                                                            onAction="#handleResetPassword"
+                                                            prefHeight="35"
+                                                            text="🔑  Reset Pass"
+                                                            HBox.hgrow="ALWAYS"
+                                                            styleClass="btn-secondary"/>
+                                                </HBox>
+
+                                                <HBox spacing="8">
+                                                    <Button fx:id="printStaffCardButton"
+                                                            disable="true"
+                                                            maxWidth="Infinity"
+                                                            onAction="#handlePrintStaffCard"
+                                                            prefHeight="35"
+                                                            text="🪪  Staff ID Badge"
+                                                            HBox.hgrow="ALWAYS"
+                                                            styleClass="btn-success"/>
+
+                                                    <Button fx:id="clearFormButton"
+                                                            maxWidth="Infinity"
+                                                            onAction="#handleClearForm"
+                                                            prefHeight="35"
+                                                            text="🧹  Clear Form"
+                                                            HBox.hgrow="ALWAYS"
+                                                            styleClass="btn-muted"/>
+                                                </HBox>
+                                            </VBox>
                                         </VBox>
-                                    </VBox>
+                                    </ScrollPane>
 
                                 </HBox>
                             </Tab>
 
                             <!-- TAB 2: ATTENDANCE MANAGEMENT -->
                             <Tab text="📅  Daily Attendance Tracking">
-                                <HBox spacing="18.0" style="-fx-padding: 18;">
+                                <HBox spacing="16">
 
                                     <!-- LEFT: ATTENDANCE TABLE -->
-                                    <VBox spacing="12.0" HBox.hgrow="ALWAYS">
+                                    <VBox spacing="12" HBox.hgrow="ALWAYS" styleClass="card">
                                         <!-- Date Filter & Search -->
-                                        <HBox alignment="CENTER_LEFT" spacing="12.0">
-                                            <Label style="-fx-font-size: 12px; -fx-font-weight: 700; -fx-text-fill: #15171F;"
-                                                   text="Attendance Date:" />
-                                            <DatePicker fx:id="attendanceDatePicker" prefHeight="38.0" prefWidth="160.0"
-                                                        style="-fx-background-color: #FDFCFA; -fx-border-color: #E6E0D3; -fx-border-radius: 8; -fx-background-radius: 8;" />
+                                        <HBox alignment="CENTER_LEFT" spacing="10">
+                                            <Label text="Date:" style="-fx-font-size: 12px; -fx-font-weight: 700;"/>
+                                            <DatePicker fx:id="attendanceDatePicker" prefHeight="36" prefWidth="150"/>
 
-                                            <TextField fx:id="attSearchField" prefHeight="38.0" prefWidth="220.0"
+                                            <TextField fx:id="attSearchField"
+                                                       prefHeight="36"
+                                                       prefWidth="215"
                                                        promptText="🔍  Search attendance..."
-                                                       style="-fx-background-color: #FDFCFA; -fx-border-color: #E6E0D3; -fx-border-radius: 8; -fx-background-radius: 8; -fx-padding: 8 12; -fx-font-size: 13px;" />
+                                                       HBox.hgrow="ALWAYS"/>
 
-                                            <ComboBox fx:id="attStatusFilterComboBox" prefHeight="38.0" prefWidth="140.0"
-                                                      style="-fx-background-color: #FDFCFA; -fx-border-color: #E6E0D3; -fx-border-radius: 8; -fx-background-radius: 8;" />
+                                            <ComboBox fx:id="attStatusFilterComboBox" prefHeight="36" prefWidth="140"/>
 
-                                            <HBox alignment="CENTER_RIGHT" spacing="8.0" HBox.hgrow="ALWAYS">
-                                                <Button fx:id="exportAttendanceExcelButton" onAction="#handleExportAttendanceToExcel" prefHeight="38.0"
-                                                        style="-fx-background-color: #1A7A46; -fx-text-fill: white; -fx-font-weight: 700; -fx-background-radius: 8; -fx-cursor: hand;"
-                                                        text="📊  Export to Excel (CSV)" />
-                                            </HBox>
+                                            <Button fx:id="exportAttendanceExcelButton"
+                                                    onAction="#handleExportAttendanceToExcel"
+                                                    prefHeight="36"
+                                                    text="📊  Export to Excel (CSV)"
+                                                    styleClass="btn-success"/>
                                         </HBox>
 
+                                        <Separator/>
+
                                         <!-- Attendance Table -->
-                                        <TableView fx:id="attendanceTable" prefHeight="480.0" style="-fx-border-color: #E6E0D3; -fx-border-radius: 8; -fx-background-radius: 8;" VBox.vgrow="ALWAYS">
+                                        <TableView fx:id="attendanceTable" VBox.vgrow="ALWAYS">
                                             <columns>
-                                                <TableColumn fx:id="colAttName" prefWidth="180.0" text="Employee Name" />
-                                                <TableColumn fx:id="colAttRole" prefWidth="140.0" text="Role" />
-                                                <TableColumn fx:id="colAttStatus" prefWidth="110.0" text="Status" />
-                                                <TableColumn fx:id="colAttCheckIn" prefWidth="110.0" text="Check-In" />
-                                                <TableColumn fx:id="colAttCheckOut" prefWidth="110.0" text="Check-Out" />
-                                                <TableColumn fx:id="colAttRecordedBy" prefWidth="140.0" text="Recorded By" />
+                                                <TableColumn fx:id="colAttName" prefWidth="180" text="Employee Name"/>
+                                                <TableColumn fx:id="colAttRole" prefWidth="140" text="Role"/>
+                                                <TableColumn fx:id="colAttStatus" prefWidth="110" text="Status"/>
+                                                <TableColumn fx:id="colAttCheckIn" prefWidth="110" text="Check-In"/>
+                                                <TableColumn fx:id="colAttCheckOut" prefWidth="110" text="Check-Out"/>
+                                                <TableColumn fx:id="colAttRecordedBy" prefWidth="140" text="Recorded By"/>
                                             </columns>
+                                            <columnResizePolicy>
+                                                <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+                                            </columnResizePolicy>
                                         </TableView>
                                     </VBox>
 
                                     <!-- RIGHT: ATTENDANCE LOGGER PANEL -->
-                                    <VBox prefWidth="360.0" spacing="14.0" style="-fx-background-color: #FAF8F3; -fx-border-color: #E6E0D3; -fx-border-radius: 12; -fx-background-radius: 12; -fx-padding: 16;">
-                                        <Label style="-fx-font-size: 16px; -fx-font-weight: 700; -fx-text-fill: #15171F;"
-                                               text="Log Staff Attendance" />
+                                    <ScrollPane fitToWidth="true"
+                                                prefWidth="370"
+                                                minWidth="330"
+                                                style="-fx-background-color: transparent; -fx-border-color: transparent; -fx-padding: 0;">
+                                        <VBox spacing="13" styleClass="card">
+                                            <VBox spacing="2">
+                                                <Label text="Log Staff Attendance" styleClass="card-title"/>
+                                                <Label text="Record check-in/out times or mark batch attendance" styleClass="card-subtitle"/>
+                                            </VBox>
 
-                                        <VBox spacing="4.0">
-                                            <Label style="-fx-font-size: 11px; -fx-font-weight: 600; -fx-text-fill: #62656F;" text="SELECT EMPLOYEE *" />
-                                            <ComboBox fx:id="attStaffComboBox" maxWidth="Infinity" prefHeight="34.0"
-                                                      style="-fx-background-color: white; -fx-border-color: #CFC8B8; -fx-border-radius: 6; -fx-background-radius: 6;" />
-                                        </VBox>
+                                            <Separator/>
 
-                                        <VBox spacing="4.0">
-                                            <Label style="-fx-font-size: 11px; -fx-font-weight: 600; -fx-text-fill: #62656F;" text="STATUS *" />
-                                            <ComboBox fx:id="attStatusComboBox" maxWidth="Infinity" prefHeight="34.0"
-                                                      style="-fx-background-color: white; -fx-border-color: #CFC8B8; -fx-border-radius: 6; -fx-background-radius: 6;" />
-                                        </VBox>
+                                            <VBox spacing="4">
+                                                <Label text="SELECT EMPLOYEE *" styleClass="field-label"/>
+                                                <ComboBox fx:id="attStaffComboBox" maxWidth="Infinity" prefHeight="36"/>
+                                            </VBox>
 
-                                        <VBox spacing="4.0">
-                                            <HBox alignment="CENTER_LEFT">
-                                                <Label style="-fx-font-size: 11px; -fx-font-weight: 600; -fx-text-fill: #62656F;" text="CHECK-IN TIME" />
-                                                <HBox alignment="CENTER_RIGHT" HBox.hgrow="ALWAYS">
-                                                    <Button onAction="#handleSetCheckInNow" style="-fx-background-color: transparent; -fx-text-fill: #07768F; -fx-font-size: 11px; -fx-font-weight: 700; -fx-cursor: hand;" text="Set Now" />
+                                            <VBox spacing="4">
+                                                <Label text="STATUS *" styleClass="field-label"/>
+                                                <ComboBox fx:id="attStatusComboBox" maxWidth="Infinity" prefHeight="36"/>
+                                            </VBox>
+
+                                            <VBox spacing="4">
+                                                <HBox alignment="CENTER_LEFT">
+                                                    <Label text="CHECK-IN TIME" styleClass="field-label" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+                                                    <Button onAction="#handleSetCheckInNow"
+                                                            text="Set Now"
+                                                            styleClass="btn-ghost"/>
                                                 </HBox>
-                                            </HBox>
-                                            <TextField fx:id="attCheckInField" prefHeight="34.0" promptText="08:30:00"
-                                                       style="-fx-background-color: white; -fx-border-color: #CFC8B8; -fx-border-radius: 6; -fx-background-radius: 6;" />
-                                        </VBox>
+                                                <TextField fx:id="attCheckInField" prefHeight="36" promptText="08:30:00"/>
+                                            </VBox>
 
-                                        <VBox spacing="4.0">
-                                            <HBox alignment="CENTER_LEFT">
-                                                <Label style="-fx-font-size: 11px; -fx-font-weight: 600; -fx-text-fill: #62656F;" text="CHECK-OUT TIME" />
-                                                <HBox alignment="CENTER_RIGHT" HBox.hgrow="ALWAYS">
-                                                    <Button onAction="#handleSetCheckOutNow" style="-fx-background-color: transparent; -fx-text-fill: #07768F; -fx-font-size: 11px; -fx-font-weight: 700; -fx-cursor: hand;" text="Set Now" />
+                                            <VBox spacing="4">
+                                                <HBox alignment="CENTER_LEFT">
+                                                    <Label text="CHECK-OUT TIME" styleClass="field-label" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+                                                    <Button onAction="#handleSetCheckOutNow"
+                                                            text="Set Now"
+                                                            styleClass="btn-ghost"/>
                                                 </HBox>
-                                            </HBox>
-                                            <TextField fx:id="attCheckOutField" prefHeight="34.0" promptText="17:00:00"
-                                                       style="-fx-background-color: white; -fx-border-color: #CFC8B8; -fx-border-radius: 6; -fx-background-radius: 6;" />
+                                                <TextField fx:id="attCheckOutField" prefHeight="36" promptText="17:00:00"/>
+                                            </VBox>
+
+                                            <Button fx:id="recordAttendanceButton"
+                                                    maxWidth="Infinity"
+                                                    onAction="#handleRecordAttendance"
+                                                    prefHeight="42"
+                                                    text="✔  Record / Update Attendance"
+                                                    styleClass="btn-primary"/>
+
+                                            <Separator/>
+
+                                            <Label text="⚡  Batch Quick Action" styleClass="field-label"/>
+                                            <Button fx:id="markAllPresentButton"
+                                                    maxWidth="Infinity"
+                                                    onAction="#handleMarkAllPresent"
+                                                    prefHeight="38"
+                                                    text="⚡  Mark All Active Staff Present"
+                                                    styleClass="btn-success"/>
+
+                                            <VBox styleClass="note-box">
+                                                <Label text="Auto-marks 08:30:00 check-in for remaining unrecorded staff on the selected date."
+                                                       wrapText="true"
+                                                       style="-fx-font-size: 11px; -fx-text-fill: #856404;"/>
+                                            </VBox>
                                         </VBox>
-
-                                        <VBox spacing="10.0" style="-fx-padding: 8 0 0 0;">
-                                            <Button fx:id="recordAttendanceButton" maxWidth="Infinity" onAction="#handleRecordAttendance" prefHeight="40.0"
-                                                    style="-fx-background-color: #07768F; -fx-text-fill: white; -fx-font-weight: 700; -fx-background-radius: 8; -fx-cursor: hand;"
-                                                    text="✔  Record / Update Attendance" />
-
-                                            <Separator />
-
-                                            <Label style="-fx-font-size: 12px; -fx-font-weight: 700; -fx-text-fill: #15171F;" text="⚡  Batch Quick Action:" />
-                                            <Button fx:id="markAllPresentButton" maxWidth="Infinity" onAction="#handleMarkAllPresent" prefHeight="36.0"
-                                                    style="-fx-background-color: #DAF2E3; -fx-text-fill: #1A7A46; -fx-font-weight: 700; -fx-background-radius: 8; -fx-cursor: hand;"
-                                                    text="⚡  Mark All Active Staff Present" />
-                                            <Label style="-fx-font-size: 11px; -fx-text-fill: #62656F;"
-                                                   text="Auto-marks 08:30:00 check-in for remaining unrecorded staff on selected date." wrapText="true" />
-                                        </VBox>
-                                    </VBox>
+                                    </ScrollPane>
 
                                 </HBox>
                             </Tab>
@@ -331,7 +391,9 @@
                     </TabPane>
 
                 </VBox>
-            </ScrollPane>
-        </VBox>
+            </center>
+
+        </BorderPane>
     </center>
+
 </BorderPane>

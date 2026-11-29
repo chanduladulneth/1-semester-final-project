@@ -263,13 +263,14 @@ public class SidebarController {
             Stage stage = (Stage) navBox.getScene().getWindow();
             stage.setScene(scene);
             stage.setTitle("DC Royal Printing — Staff Login");
-            stage.setMinWidth(0);
-            stage.setMinHeight(0);
             stage.setMaximized(false);
-            stage.setResizable(false);
-            stage.setWidth(900);
-            stage.setHeight(600);
+            stage.setMinWidth(960);
+            stage.setMinHeight(640);
+            stage.setResizable(true);
+            stage.setWidth(1180);
+            stage.setHeight(760);
             stage.centerOnScreen();
+            stage.setMaximized(true);
 
         } catch (Exception e) {
             System.out.println("Logout error: " + e.getMessage());
