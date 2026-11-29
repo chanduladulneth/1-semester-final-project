@@ -8,7 +8,6 @@ public class OrderTM {
 
     private int orderId;
     private String orderNumber;
-    private String qrCodeToken;
     private String customerName;
     private String customerPhone;
     private double totalAmount;
@@ -20,12 +19,11 @@ public class OrderTM {
     public OrderTM() {
     }
 
-    public OrderTM(int orderId, String orderNumber, String qrCodeToken, String customerName,
+    public OrderTM(int orderId, String orderNumber, String customerName,
                    String customerPhone, double totalAmount, String paymentStatus,
                    String orderStatus, String createdAt, String deliveryCity) {
         this.orderId = orderId;
         this.orderNumber = orderNumber;
-        this.qrCodeToken = qrCodeToken;
         this.customerName = customerName;
         this.customerPhone = customerPhone;
         this.totalAmount = totalAmount;
@@ -49,14 +47,6 @@ public class OrderTM {
 
     public void setOrderNumber(String orderNumber) {
         this.orderNumber = orderNumber;
-    }
-
-    public String getQrCodeToken() {
-        return qrCodeToken;
-    }
-
-    public void setQrCodeToken(String qrCodeToken) {
-        this.qrCodeToken = qrCodeToken;
     }
 
     public String getCustomerName() {

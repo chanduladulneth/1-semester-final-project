@@ -1,0 +1,221 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports"
+              xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+              xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports
+              http://jasperreports.sourceforge.net/xsd/jasperreport.xsd"
+              name="PackingSlip"
+              pageWidth="306"
+              pageHeight="800"
+              columnWidth="270"
+              leftMargin="18"
+              rightMargin="18"
+              topMargin="14"
+              bottomMargin="14"
+              uuid="d5a18063-b2df-4db4-b96e-a413ef22f94a">
+
+    <!-- PARAMETERS -->
+    <parameter name="orderNumber" class="java.lang.String"/>
+    <parameter name="customerName" class="java.lang.String"/>
+    <parameter name="customerPhone" class="java.lang.String"/>
+    <parameter name="deliveryType" class="java.lang.String"/>
+    <parameter name="deliveryCity" class="java.lang.String"/>
+    <parameter name="deliveryAddress" class="java.lang.String"/>
+    <parameter name="datePacked" class="java.lang.String"/>
+    <parameter name="packageCount" class="java.lang.String"/>
+    <parameter name="weight" class="java.lang.String"/>
+    <parameter name="packingNotes" class="java.lang.String"/>
+
+    <!-- =============== TITLE =============== -->
+    <title>
+        <band height="310">
+            <!-- Business Name -->
+            <staticText>
+                <reportElement x="0" y="0" width="270" height="22"/>
+                <textElement textAlignment="Center" verticalAlignment="Middle">
+                    <font size="14" isBold="true"/>
+                </textElement>
+                <text><![CDATA[DC ROYAL PRINTING]]></text>
+            </staticText>
+
+            <!-- Sub title -->
+            <staticText>
+                <reportElement x="0" y="22" width="270" height="14"/>
+                <textElement textAlignment="Center">
+                    <font size="8" isBold="true"/>
+                </textElement>
+                <text><![CDATA[PACKING & DISPATCH SLIP]]></text>
+            </staticText>
+
+            <!-- Separator -->
+            <line>
+                <reportElement x="0" y="40" width="270" height="1"/>
+                <graphicElement><pen lineWidth="1"/></graphicElement>
+            </line>
+
+            <!-- Order Number -->
+            <staticText>
+                <reportElement x="0" y="48" width="90" height="14"/>
+                <textElement><font size="8" isBold="true"/></textElement>
+                <text><![CDATA[Order Number :]]></text>
+            </staticText>
+            <textField>
+                <reportElement x="90" y="48" width="180" height="14"/>
+                <textElement><font size="8" isBold="true"/></textElement>
+                <textFieldExpression><![CDATA[$P{orderNumber}]]></textFieldExpression>
+            </textField>
+
+            <!-- Customer -->
+            <staticText>
+                <reportElement x="0" y="64" width="90" height="14"/>
+                <textElement><font size="8"/></textElement>
+                <text><![CDATA[Customer     :]]></text>
+            </staticText>
+            <textField>
+                <reportElement x="90" y="64" width="180" height="14"/>
+                <textElement><font size="8"/></textElement>
+                <textFieldExpression><![CDATA[$P{customerName}]]></textFieldExpression>
+            </textField>
+
+            <!-- Phone -->
+            <staticText>
+                <reportElement x="0" y="80" width="90" height="14"/>
+                <textElement><font size="8"/></textElement>
+                <text><![CDATA[Phone        :]]></text>
+            </staticText>
+            <textField>
+                <reportElement x="90" y="80" width="180" height="14"/>
+                <textElement><font size="8"/></textElement>
+                <textFieldExpression><![CDATA[$P{customerPhone}]]></textFieldExpression>
+            </textField>
+
+            <!-- Delivery Type -->
+            <staticText>
+                <reportElement x="0" y="96" width="90" height="14"/>
+                <textElement><font size="8"/></textElement>
+                <text><![CDATA[Delivery     :]]></text>
+            </staticText>
+            <textField>
+                <reportElement x="90" y="96" width="180" height="14"/>
+                <textElement><font size="8"/></textElement>
+                <textFieldExpression><![CDATA[$P{deliveryType}]]></textFieldExpression>
+            </textField>
+
+            <!-- Delivery City -->
+            <staticText>
+                <reportElement x="0" y="112" width="90" height="14"/>
+                <textElement><font size="8"/></textElement>
+                <text><![CDATA[City         :]]></text>
+            </staticText>
+            <textField>
+                <reportElement x="90" y="112" width="180" height="14"/>
+                <textElement><font size="8"/></textElement>
+                <textFieldExpression><![CDATA[$P{deliveryCity}]]></textFieldExpression>
+            </textField>
+
+            <!-- Delivery Address -->
+            <staticText>
+                <reportElement x="0" y="128" width="90" height="14"/>
+                <textElement><font size="8"/></textElement>
+                <text><![CDATA[Address      :]]></text>
+            </staticText>
+            <textField isStretchWithOverflow="true">
+                <reportElement x="90" y="128" width="180" height="28"/>
+                <textElement><font size="8"/></textElement>
+                <textFieldExpression><![CDATA[$P{deliveryAddress}]]></textFieldExpression>
+            </textField>
+
+            <!-- Separator -->
+            <line>
+                <reportElement x="0" y="162" width="270" height="1"/>
+                <graphicElement><pen lineStyle="Dashed" lineWidth="0.5"/></graphicElement>
+            </line>
+
+            <!-- Date Packed -->
+            <staticText>
+                <reportElement x="0" y="168" width="90" height="14"/>
+                <textElement><font size="8" isBold="true"/></textElement>
+                <text><![CDATA[Date Packed  :]]></text>
+            </staticText>
+            <textField>
+                <reportElement x="90" y="168" width="180" height="14"/>
+                <textElement><font size="8"/></textElement>
+                <textFieldExpression><![CDATA[$P{datePacked}]]></textFieldExpression>
+            </textField>
+
+            <!-- Package Count -->
+            <staticText>
+                <reportElement x="0" y="184" width="90" height="14"/>
+                <textElement><font size="8"/></textElement>
+                <text><![CDATA[Packages     :]]></text>
+            </staticText>
+            <textField>
+                <reportElement x="90" y="184" width="180" height="14"/>
+                <textElement><font size="8"/></textElement>
+                <textFieldExpression><![CDATA[$P{packageCount}]]></textFieldExpression>
+            </textField>
+
+            <!-- Weight -->
+            <staticText>
+                <reportElement x="0" y="200" width="90" height="14"/>
+                <textElement><font size="8"/></textElement>
+                <text><![CDATA[Weight (KG)  :]]></text>
+            </staticText>
+            <textField>
+                <reportElement x="90" y="200" width="180" height="14"/>
+                <textElement><font size="8"/></textElement>
+                <textFieldExpression><![CDATA[$P{weight}]]></textFieldExpression>
+            </textField>
+
+            <!-- Packing Notes -->
+            <staticText>
+                <reportElement x="0" y="216" width="90" height="14"/>
+                <textElement><font size="8"/></textElement>
+                <text><![CDATA[Notes        :]]></text>
+            </staticText>
+            <textField isStretchWithOverflow="true">
+                <reportElement x="90" y="216" width="180" height="14"/>
+                <textElement><font size="8"/></textElement>
+                <textFieldExpression><![CDATA[$P{packingNotes} != null && !$P{packingNotes}.isEmpty() ? $P{packingNotes} : "-"]]></textFieldExpression>
+            </textField>
+
+            <!-- Separator -->
+            <line>
+                <reportElement x="0" y="240" width="270" height="1"/>
+                <graphicElement><pen lineWidth="1"/></graphicElement>
+            </line>
+
+            <!-- Dispatch Label -->
+            <staticText>
+                <reportElement x="0" y="248" width="270" height="18"/>
+                <textElement textAlignment="Center" verticalAlignment="Middle">
+                    <font size="11" isBold="true"/>
+                </textElement>
+                <text><![CDATA[DISPATCH PACKAGE]]></text>
+            </staticText>
+            <textField>
+                <reportElement x="0" y="268" width="270" height="16"/>
+                <textElement textAlignment="Center" verticalAlignment="Middle">
+                    <font size="10" isBold="true"/>
+                </textElement>
+                <textFieldExpression><![CDATA[$P{orderNumber}]]></textFieldExpression>
+            </textField>
+
+            <!-- Bottom separator -->
+            <line>
+                <reportElement x="0" y="290" width="270" height="1"/>
+                <graphicElement><pen lineWidth="1"/></graphicElement>
+            </line>
+
+            <!-- Packed By signature -->
+            <staticText>
+                <reportElement x="0" y="296" width="270" height="12"/>
+                <textElement>
+                    <font size="7"/>
+                </textElement>
+                <text><![CDATA[Packed By: ___________________   Checked By: ___________________]]></text>
+            </staticText>
+
+        </band>
+    </title>
+
+</jasperReport>

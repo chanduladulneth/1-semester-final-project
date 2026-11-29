@@ -3,6 +3,7 @@ package com.dcroyal.controller;
 import com.dcroyal.db.DBConnection;
 import com.dcroyal.tm.OrderItemTM;
 import com.dcroyal.tm.OrderTM;
+import com.dcroyal.util.ReportUtil;
 import com.dcroyal.util.Session;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -23,7 +24,9 @@ import javafx.stage.Stage;
 import java.sql.*;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * OrderController.java
@@ -474,25 +477,24 @@ public class OrderController {
             con.setAutoCommit(false); // Begin database transaction
 
             // 1. Insert into orders table
-            String orderSql = "INSERT INTO orders (order_number, qr_code_token, customer_id, created_by, " +
+            String orderSql = "INSERT INTO orders (order_number, customer_id, created_by, " +
                               "order_status, delivery_required, delivery_address, delivery_city, " +
                               "subtotal_amount, discount_amount, delivery_fee, total_amount, payment_status, due_date) " +
-                              "VALUES (?, ?, ?, ?, 'PLACED', ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+                              "VALUES (?, ?, ?, 'PLACED', ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
             PreparedStatement psOrder = con.prepareStatement(orderSql, Statement.RETURN_GENERATED_KEYS);
             psOrder.setString(1, orderNumber);
-            psOrder.setString(2, "");
-            psOrder.setInt(3, customerId);
-            psOrder.setInt(4, userId);
-            psOrder.setBoolean(5, deliveryReq);
-            psOrder.setString(6, deliveryAddr.isEmpty() ? null : deliveryAddr);
-            psOrder.setString(7, deliveryCity.isEmpty() ? null : deliveryCity);
-            psOrder.setDouble(8, currentSubtotal);
-            psOrder.setDouble(9, discount);
-            psOrder.setDouble(10, deliveryFee);
-            psOrder.setDouble(11, currentNetTotal);
-            psOrder.setString(12, paymentStatus);
-            psOrder.setDate(13, Date.valueOf(dueDate));
+            psOrder.setInt(2, customerId);
+            psOrder.setInt(3, userId);
+            psOrder.setBoolean(4, deliveryReq);
+            psOrder.setString(5, deliveryAddr.isEmpty() ? null : deliveryAddr);
+            psOrder.setString(6, deliveryCity.isEmpty() ? null : deliveryCity);
+            psOrder.setDouble(7, currentSubtotal);
+            psOrder.setDouble(8, discount);
+            psOrder.setDouble(9, deliveryFee);
+            psOrder.setDouble(10, currentNetTotal);
+            psOrder.setString(11, paymentStatus);
+            psOrder.setDate(12, Date.valueOf(dueDate));
 
             psOrder.executeUpdate();
             ResultSet rsKeys = psOrder.getGeneratedKeys();
@@ -543,78 +545,38 @@ public class OrderController {
     }
 
     // ============================================================
-    // BILL / RECEIPT PREVIEW DIALOG
+    // BILL / RECEIPT — JASPER REPORT PREVIEW & PRINT
     // ============================================================
     private void showReceiptPreview(String orderNumber, String customerStr, String payStatus) {
-        Stage receiptStage = new Stage();
-        receiptStage.initModality(Modality.APPLICATION_MODAL);
-        receiptStage.setTitle("DC Royal Printing — Bill & Receipt (" + orderNumber + ")");
+        try {
+            double discount = 0.0;
+            try { discount = Double.parseDouble(discountField.getText().trim()); } catch (Exception ignored) {}
+            double deliveryFee = 0.0;
+            try { deliveryFee = Double.parseDouble(deliveryFeeField.getText().trim()); } catch (Exception ignored) {}
 
-        VBox root = new VBox(14);
-        root.setPadding(new Insets(26));
-        root.setStyle("-fx-background-color: white; -fx-font-family: 'Segoe UI', sans-serif;");
-        root.setAlignment(Pos.TOP_CENTER);
-        root.setPrefWidth(440);
+            Map<String, Object> params = new HashMap<>();
+            params.put("orderNumber", orderNumber);
+            params.put("customerName", customerStr != null ? customerStr : "Walk-in Customer");
+            params.put("customerPhone", "");
+            params.put("orderDate", LocalDate.now().toString());
+            params.put("dueDate", dueDatePicker.getValue() != null ? dueDatePicker.getValue().toString() : "");
+            params.put("paymentStatus", payStatus);
+            params.put("subtotal", String.format("%,.2f", currentSubtotal));
+            params.put("discount", String.format("%,.2f", discount));
+            params.put("deliveryFee", String.format("%,.2f", deliveryFee));
+            params.put("grandTotal", String.format("%,.2f", currentNetTotal));
+            params.put("cashPaid", cashPaidField.getText().trim());
+            params.put("balanceChange", balanceChangeLabel.getText());
 
-        // Header
-        Label brand = new Label("DC ROYAL PRINTING");
-        brand.setStyle("-fx-font-size: 20px; -fx-font-weight: 700; -fx-text-fill: #14161F;");
+            List<OrderItemTM> items = new ArrayList<>(cartList);
 
-        Label sub = new Label("Official Customer Invoice & Bill");
-        sub.setStyle("-fx-font-size: 11px; -fx-text-fill: #62656F; -fx-font-weight: 600;");
+            ReportUtil.generateReport(
+                "/com/dcroyal/report/OrderBillReceipt.jrxml", params, items
+            );
 
-        Separator sep1 = new Separator();
-
-        // Meta info
-        VBox meta = new VBox(4);
-        meta.getChildren().addAll(
-            new Label("Invoice No  : " + orderNumber),
-            new Label("Customer    : " + customerStr),
-            new Label("Date        : " + LocalDate.now().toString()),
-            new Label("Payment     : " + payStatus)
-        );
-        meta.setStyle("-fx-font-size: 12px; -fx-text-fill: #15171F;");
-
-        Separator sep2 = new Separator();
-
-        // Items summary list
-        VBox itemsBox = new VBox(6);
-        itemsBox.getChildren().add(new Label("ITEMS ORDERED:"));
-        for (OrderItemTM it : cartList) {
-            HBox row = new HBox(10);
-            Label nameLbl = new Label(it.getQuantity() + "x " + it.getItemName() + " (" + it.getPrintType() + ")");
-            Label priceLbl = new Label("LKR " + String.format("%,.2f", it.getLineTotal()));
-            nameLbl.setStyle("-fx-font-size: 12px; -fx-text-fill: #15171F;");
-            priceLbl.setStyle("-fx-font-size: 12px; -fx-font-weight: 600; -fx-text-fill: #15171F;");
-            HBox.setHgrow(nameLbl, Priority.ALWAYS);
-            row.getChildren().addAll(nameLbl, priceLbl);
-            itemsBox.getChildren().add(row);
+        } catch (Exception e) {
+            showAlert(Alert.AlertType.ERROR, "Report Error", "Failed to generate bill report: " + e.getMessage());
         }
-
-        Separator sep3 = new Separator();
-
-        // Totals summary
-        VBox totalsBox = new VBox(4);
-        totalsBox.getChildren().addAll(
-            new Label("Subtotal  : LKR " + String.format("%,.2f", currentSubtotal)),
-            new Label("Discount  : LKR " + String.format("%,.2f", discountField.getText().trim().isEmpty() ? 0.0 : Double.parseDouble(discountField.getText().trim()))),
-            new Label("Delivery  : LKR " + String.format("%,.2f", deliveryFeeField.getText().trim().isEmpty() ? 0.0 : Double.parseDouble(deliveryFeeField.getText().trim()))),
-            new Label("TOTAL     : LKR " + String.format("%,.2f", currentNetTotal))
-        );
-        totalsBox.setStyle("-fx-font-size: 13px; -fx-font-weight: 700; -fx-text-fill: #07768F;");
-
-        // Close Button
-        Button closeBtn = new Button("✔  Done / Print Receipt");
-        closeBtn.setMaxWidth(Double.MAX_VALUE);
-        closeBtn.setPrefHeight(38);
-        closeBtn.setStyle("-fx-background-color: #07768F; -fx-text-fill: white; -fx-font-weight: 700; -fx-background-radius: 8; -fx-cursor: hand;");
-        closeBtn.setOnAction(e -> receiptStage.close());
-
-        root.getChildren().addAll(brand, sub, sep1, meta, sep2, itemsBox, sep3, totalsBox, closeBtn);
-
-        Scene scene = new Scene(root);
-        receiptStage.setScene(scene);
-        receiptStage.showAndWait();
     }
 
     // ============================================================
@@ -643,7 +605,7 @@ public class OrderController {
     // ============================================================
     private void loadAllOrders() {
         ordersList.clear();
-        String sql = "SELECT o.order_id, o.order_number, o.qr_code_token, c.full_name, c.phone, " +
+        String sql = "SELECT o.order_id, o.order_number, c.full_name, c.phone, " +
                      "o.total_amount, o.payment_status, o.order_status, " +
                      "DATE_FORMAT(o.created_at, '%Y-%m-%d %H:%i') as created_date, " +
                      "COALESCE(o.delivery_city, 'Pickup') as city " +
@@ -660,7 +622,6 @@ public class OrderController {
                 OrderTM tm = new OrderTM(
                         rs.getInt("order_id"),
                         rs.getString("order_number"),
-                        rs.getString("qr_code_token"),
                         rs.getString("full_name"),
                         rs.getString("phone"),
                         rs.getDouble("total_amount"),

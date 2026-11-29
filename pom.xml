@@ -41,6 +41,13 @@
             <version>8.0.33</version>
         </dependency>
 
+        <!-- JasperReports for PDF report generation & printing -->
+        <dependency>
+            <groupId>net.sf.jasperreports</groupId>
+            <artifactId>jasperreports</artifactId>
+            <version>6.20.6</version>
+        </dependency>
+
     </dependencies>
 
     <build>

@@ -3,6 +3,7 @@ package com.dcroyal.controller;
 import com.dcroyal.db.DBConnection;
 import com.dcroyal.tm.PackingHistoryTM;
 import com.dcroyal.tm.PackingOrderTM;
+import com.dcroyal.util.ReportUtil;
 import com.dcroyal.util.Session;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -25,6 +26,8 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.LocalDate;
+import java.util.HashMap;
+import java.util.Map;
 
 /**
  * PackingController.java
@@ -170,7 +173,7 @@ public class PackingController {
     // ============================================================
     private void loadReadyOrders() {
         readyList.clear();
-        String sql = "SELECT o.order_id, o.customer_id, o.order_number, o.qr_code_token, " +
+        String sql = "SELECT o.order_id, o.customer_id, o.order_number, " +
                      "c.full_name as customer_name, c.phone, " +
                      "IF(o.delivery_required = 1, 'Delivery Required', 'Store Pickup') as delivery_type, " +
                      "COALESCE(o.delivery_city, 'Colombo') as delivery_city, " +
@@ -192,7 +195,6 @@ public class PackingController {
                         rs.getInt("order_id"),
                         rs.getInt("customer_id"),
                         rs.getString("order_number"),
-                        rs.getString("qr_code_token"),
                         rs.getString("customer_name"),
                         rs.getString("phone"),
                         rs.getString("delivery_type"),
@@ -347,63 +349,32 @@ public class PackingController {
     }
 
     // ============================================================
-    // ACTION: VIEW / PRINT PACKING SLIP
+    // ACTION: VIEW / PRINT PACKING SLIP — JASPER REPORT
     // ============================================================
     @FXML
     private void handlePrintSlip() {
         if (selectedOrder == null) return;
 
-        Stage slipStage = new Stage();
-        slipStage.initModality(Modality.APPLICATION_MODAL);
-        slipStage.setTitle("DC Royal Printing — Packing & Delivery Slip (" + selectedOrder.getOrderNumber() + ")");
+        try {
+            Map<String, Object> params = new HashMap<>();
+            params.put("orderNumber", selectedOrder.getOrderNumber());
+            params.put("customerName", selectedOrder.getCustomerName());
+            params.put("customerPhone", selectedOrder.getCustomerPhone());
+            params.put("deliveryType", selectedOrder.getDeliveryRequired());
+            params.put("deliveryCity", selectedOrder.getDeliveryCity() != null ? selectedOrder.getDeliveryCity() : "N/A");
+            params.put("deliveryAddress", selectedOrder.getDeliveryAddress() != null ? selectedOrder.getDeliveryAddress() : "Store Pickup");
+            params.put("datePacked", LocalDate.now().toString());
+            params.put("packageCount", packageCountField.getText().trim().isEmpty() ? "1" : packageCountField.getText().trim());
+            params.put("weight", weightField.getText().trim().isEmpty() ? "-" : weightField.getText().trim() + " KG");
+            params.put("packingNotes", packingNotesField.getText().trim());
 
-        VBox root = new VBox(14);
-        root.setPadding(new Insets(26));
-        root.setStyle("-fx-background-color: white; -fx-font-family: 'Segoe UI', sans-serif;");
-        root.setAlignment(Pos.TOP_CENTER);
-        root.setPrefWidth(440);
+            ReportUtil.generateReport(
+                "/com/dcroyal/report/PackingSlip.jrxml", params, null
+            );
 
-        Label brand = new Label("DC ROYAL PRINTING");
-        brand.setStyle("-fx-font-size: 20px; -fx-font-weight: 700; -fx-text-fill: #14161F;");
-
-        Label sub = new Label("Dispatch Package Label & Delivery Routing Slip");
-        sub.setStyle("-fx-font-size: 11px; -fx-text-fill: #62656F; -fx-font-weight: 600;");
-
-        Separator sep1 = new Separator();
-
-        VBox meta = new VBox(6);
-        meta.getChildren().addAll(
-            new Label("Order Number  : " + selectedOrder.getOrderNumber()),
-            new Label("Customer      : " + selectedOrder.getCustomerName()),
-            new Label("Phone         : " + selectedOrder.getCustomerPhone()),
-            new Label("Delivery Type : " + selectedOrder.getDeliveryRequired()),
-            new Label("Destination   : " + selectedOrder.getDeliveryCity() + " — " + selectedOrder.getDeliveryAddress()),
-            new Label("Date Packed   : " + LocalDate.now().toString())
-        );
-        meta.setStyle("-fx-font-size: 12px; -fx-text-fill: #15171F;");
-
-        Separator sep2 = new Separator();
-
-        VBox labelBox = new VBox(6);
-        labelBox.setAlignment(Pos.CENTER);
-        labelBox.setStyle("-fx-background-color: #F6F3EC; -fx-background-radius: 10; -fx-padding: 14;");
-        Label pkgIcon = new Label("📦 [ DISPATCH PACKAGE ]");
-        pkgIcon.setStyle("-fx-font-size: 18px; -fx-font-weight: 700; -fx-text-fill: #14161F;");
-        Label orderNumLabel = new Label(selectedOrder.getOrderNumber());
-        orderNumLabel.setStyle("-fx-font-size: 13px; -fx-font-weight: 700; -fx-text-fill: #07768F;");
-        labelBox.getChildren().addAll(pkgIcon, orderNumLabel);
-
-        Button closeBtn = new Button("✔  Done / Print Slip");
-        closeBtn.setMaxWidth(Double.MAX_VALUE);
-        closeBtn.setPrefHeight(38);
-        closeBtn.setStyle("-fx-background-color: #07768F; -fx-text-fill: white; -fx-font-weight: 700; -fx-background-radius: 8; -fx-cursor: hand;");
-        closeBtn.setOnAction(e -> slipStage.close());
-
-        root.getChildren().addAll(brand, sub, sep1, meta, sep2, labelBox, closeBtn);
-
-        Scene scene = new Scene(root);
-        slipStage.setScene(scene);
-        slipStage.showAndWait();
+        } catch (Exception e) {
+            showAlert(Alert.AlertType.ERROR, "Report Error", "Failed to generate packing slip: " + e.getMessage());
+        }
     }
 
     // ============================================================

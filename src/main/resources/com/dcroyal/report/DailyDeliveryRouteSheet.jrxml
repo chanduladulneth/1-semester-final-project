@@ -1,0 +1,241 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports"
+              xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+              xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports
+              http://jasperreports.sourceforge.net/xsd/jasperreport.xsd"
+              name="DailyDeliveryRouteSheet"
+              pageWidth="595"
+              pageHeight="842"
+              columnWidth="535"
+              leftMargin="30"
+              rightMargin="30"
+              topMargin="20"
+              bottomMargin="20"
+              uuid="e6c732b1-c484-49db-a5e6-fdfb074e08e1">
+
+    <!-- PARAMETERS -->
+    <parameter name="reportDate" class="java.lang.String"/>
+    <parameter name="totalParcels" class="java.lang.String"/>
+
+    <!-- FIELDS (from JRBeanCollectionDataSource — DeliveryTM list) -->
+    <field name="orderNumber" class="java.lang.String"/>
+    <field name="recipientName" class="java.lang.String"/>
+    <field name="recipientPhone" class="java.lang.String"/>
+    <field name="deliveryAddress" class="java.lang.String"/>
+    <field name="driverName" class="java.lang.String"/>
+    <field name="deliveryStatus" class="java.lang.String"/>
+    <field name="deliveryNotes" class="java.lang.String"/>
+
+    <!-- =============== TITLE =============== -->
+    <title>
+        <band height="80">
+            <!-- Business Name -->
+            <staticText>
+                <reportElement x="0" y="0" width="535" height="24"/>
+                <textElement textAlignment="Center" verticalAlignment="Middle">
+                    <font size="16" isBold="true"/>
+                </textElement>
+                <text><![CDATA[DC ROYAL PRINTING]]></text>
+            </staticText>
+
+            <!-- Subtitle -->
+            <staticText>
+                <reportElement x="0" y="24" width="535" height="16"/>
+                <textElement textAlignment="Center">
+                    <font size="10" isBold="true"/>
+                </textElement>
+                <text><![CDATA[DAILY DELIVERY MANIFEST & ROUTE SHEET]]></text>
+            </staticText>
+
+            <!-- Date -->
+            <staticText>
+                <reportElement x="0" y="44" width="60" height="14"/>
+                <textElement><font size="9" isBold="true"/></textElement>
+                <text><![CDATA[Date :]]></text>
+            </staticText>
+            <textField>
+                <reportElement x="60" y="44" width="200" height="14"/>
+                <textElement><font size="9"/></textElement>
+                <textFieldExpression><![CDATA[$P{reportDate}]]></textFieldExpression>
+            </textField>
+
+            <!-- Total Parcels -->
+            <staticText>
+                <reportElement x="300" y="44" width="100" height="14"/>
+                <textElement textAlignment="Right"><font size="9" isBold="true"/></textElement>
+                <text><![CDATA[Total Parcels :]]></text>
+            </staticText>
+            <textField>
+                <reportElement x="405" y="44" width="130" height="14"/>
+                <textElement><font size="9"/></textElement>
+                <textFieldExpression><![CDATA[$P{totalParcels}]]></textFieldExpression>
+            </textField>
+
+            <!-- Separator -->
+            <line>
+                <reportElement x="0" y="64" width="535" height="1"/>
+                <graphicElement><pen lineWidth="1"/></graphicElement>
+            </line>
+
+        </band>
+    </title>
+
+    <!-- =============== COLUMN HEADER =============== -->
+    <columnHeader>
+        <band height="20">
+            <staticText>
+                <reportElement mode="Opaque" x="0" y="0" width="30" height="18" backcolor="#E0E0E0"/>
+                <box><pen lineWidth="0.5"/></box>
+                <textElement textAlignment="Center" verticalAlignment="Middle">
+                    <font size="7" isBold="true"/>
+                </textElement>
+                <text><![CDATA[#]]></text>
+            </staticText>
+            <staticText>
+                <reportElement mode="Opaque" x="30" y="0" width="70" height="18" backcolor="#E0E0E0"/>
+                <box><pen lineWidth="0.5"/></box>
+                <textElement textAlignment="Center" verticalAlignment="Middle">
+                    <font size="7" isBold="true"/>
+                </textElement>
+                <text><![CDATA[Order #]]></text>
+            </staticText>
+            <staticText>
+                <reportElement mode="Opaque" x="100" y="0" width="90" height="18" backcolor="#E0E0E0"/>
+                <box><pen lineWidth="0.5"/></box>
+                <textElement textAlignment="Center" verticalAlignment="Middle">
+                    <font size="7" isBold="true"/>
+                </textElement>
+                <text><![CDATA[Recipient]]></text>
+            </staticText>
+            <staticText>
+                <reportElement mode="Opaque" x="190" y="0" width="70" height="18" backcolor="#E0E0E0"/>
+                <box><pen lineWidth="0.5"/></box>
+                <textElement textAlignment="Center" verticalAlignment="Middle">
+                    <font size="7" isBold="true"/>
+                </textElement>
+                <text><![CDATA[Phone]]></text>
+            </staticText>
+            <staticText>
+                <reportElement mode="Opaque" x="260" y="0" width="130" height="18" backcolor="#E0E0E0"/>
+                <box><pen lineWidth="0.5"/></box>
+                <textElement textAlignment="Center" verticalAlignment="Middle">
+                    <font size="7" isBold="true"/>
+                </textElement>
+                <text><![CDATA[Delivery Address]]></text>
+            </staticText>
+            <staticText>
+                <reportElement mode="Opaque" x="390" y="0" width="70" height="18" backcolor="#E0E0E0"/>
+                <box><pen lineWidth="0.5"/></box>
+                <textElement textAlignment="Center" verticalAlignment="Middle">
+                    <font size="7" isBold="true"/>
+                </textElement>
+                <text><![CDATA[Driver]]></text>
+            </staticText>
+            <staticText>
+                <reportElement mode="Opaque" x="460" y="0" width="75" height="18" backcolor="#E0E0E0"/>
+                <box><pen lineWidth="0.5"/></box>
+                <textElement textAlignment="Center" verticalAlignment="Middle">
+                    <font size="7" isBold="true"/>
+                </textElement>
+                <text><![CDATA[Status]]></text>
+            </staticText>
+        </band>
+    </columnHeader>
+
+    <!-- =============== DETAIL =============== -->
+    <detail>
+        <band height="24">
+            <!-- Row Number -->
+            <textField>
+                <reportElement x="0" y="0" width="30" height="22"/>
+                <box><pen lineWidth="0.25"/></box>
+                <textElement textAlignment="Center" verticalAlignment="Middle">
+                    <font size="7"/>
+                </textElement>
+                <textFieldExpression><![CDATA[$V{REPORT_COUNT}]]></textFieldExpression>
+            </textField>
+            <!-- Order # -->
+            <textField>
+                <reportElement x="30" y="0" width="70" height="22"/>
+                <box><pen lineWidth="0.25"/></box>
+                <textElement textAlignment="Center" verticalAlignment="Middle">
+                    <font size="7"/>
+                </textElement>
+                <textFieldExpression><![CDATA[$F{orderNumber}]]></textFieldExpression>
+            </textField>
+            <!-- Recipient -->
+            <textField isStretchWithOverflow="true">
+                <reportElement x="100" y="0" width="90" height="22"/>
+                <box><pen lineWidth="0.25"/></box>
+                <textElement verticalAlignment="Middle">
+                    <font size="7"/>
+                </textElement>
+                <textFieldExpression><![CDATA[" " + $F{recipientName}]]></textFieldExpression>
+            </textField>
+            <!-- Phone -->
+            <textField>
+                <reportElement x="190" y="0" width="70" height="22"/>
+                <box><pen lineWidth="0.25"/></box>
+                <textElement textAlignment="Center" verticalAlignment="Middle">
+                    <font size="7"/>
+                </textElement>
+                <textFieldExpression><![CDATA[$F{recipientPhone}]]></textFieldExpression>
+            </textField>
+            <!-- Address -->
+            <textField isStretchWithOverflow="true">
+                <reportElement x="260" y="0" width="130" height="22"/>
+                <box><pen lineWidth="0.25"/></box>
+                <textElement verticalAlignment="Middle">
+                    <font size="6"/>
+                </textElement>
+                <textFieldExpression><![CDATA[" " + $F{deliveryAddress}]]></textFieldExpression>
+            </textField>
+            <!-- Driver -->
+            <textField>
+                <reportElement x="390" y="0" width="70" height="22"/>
+                <box><pen lineWidth="0.25"/></box>
+                <textElement textAlignment="Center" verticalAlignment="Middle">
+                    <font size="7"/>
+                </textElement>
+                <textFieldExpression><![CDATA[$F{driverName}]]></textFieldExpression>
+            </textField>
+            <!-- Status -->
+            <textField>
+                <reportElement x="460" y="0" width="75" height="22"/>
+                <box><pen lineWidth="0.25"/></box>
+                <textElement textAlignment="Center" verticalAlignment="Middle">
+                    <font size="7" isBold="true"/>
+                </textElement>
+                <textFieldExpression><![CDATA[$F{deliveryStatus}]]></textFieldExpression>
+            </textField>
+        </band>
+    </detail>
+
+    <!-- =============== SUMMARY =============== -->
+    <summary>
+        <band height="60">
+            <line>
+                <reportElement x="0" y="6" width="535" height="1"/>
+                <graphicElement><pen lineWidth="1"/></graphicElement>
+            </line>
+
+            <staticText>
+                <reportElement x="0" y="14" width="535" height="14"/>
+                <textElement>
+                    <font size="9" isBold="true"/>
+                </textElement>
+                <text><![CDATA[Driver Signature: _______________________________     Date: _______________]]></text>
+            </staticText>
+
+            <staticText>
+                <reportElement x="0" y="34" width="535" height="14"/>
+                <textElement>
+                    <font size="9" isBold="true"/>
+                </textElement>
+                <text><![CDATA[Approved By:    _______________________________     Date: _______________]]></text>
+            </staticText>
+        </band>
+    </summary>
+
+</jasperReport>
+

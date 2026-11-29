@@ -12,7 +12,6 @@ public class OrderDTO {
 
     private int orderId;
     private String orderNumber;
-    private String qrCodeToken;
     private int customerId;
     private int createdBy;
     private String orderStatus;
@@ -30,12 +29,11 @@ public class OrderDTO {
     public OrderDTO() {
     }
 
-    public OrderDTO(String orderNumber, String qrCodeToken, int customerId, int createdBy,
+    public OrderDTO(String orderNumber, int customerId, int createdBy,
                     String orderStatus, boolean deliveryRequired, String deliveryAddress,
                     String deliveryCity, double subtotalAmount, double discountAmount,
                     double deliveryFee, double totalAmount, String paymentStatus, Date dueDate) {
         this.orderNumber = orderNumber;
-        this.qrCodeToken = qrCodeToken;
         this.customerId = customerId;
         this.createdBy = createdBy;
         this.orderStatus = orderStatus;
@@ -64,14 +62,6 @@ public class OrderDTO {
 
     public void setOrderNumber(String orderNumber) {
         this.orderNumber = orderNumber;
-    }
-
-    public String getQrCodeToken() {
-        return qrCodeToken;
-    }
-
-    public void setQrCodeToken(String qrCodeToken) {
-        this.qrCodeToken = qrCodeToken;
     }
 
     public int getCustomerId() {
