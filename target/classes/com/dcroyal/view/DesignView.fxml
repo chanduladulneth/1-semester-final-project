@@ -1,8 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.scene.layout.*?>
-<?import javafx.scene.control.*?>
-<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextArea?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
 
 <!--
     DesignView.fxml
@@ -25,196 +34,186 @@
 
             <!-- Top Header -->
             <top>
-                <HBox alignment="CENTER_LEFT" spacing="16"
-                      style="-fx-padding: 24 32 16 32; -fx-background-color: #F6F3EC;">
-                    <VBox spacing="4" HBox.hgrow="ALWAYS">
-                        <Label text="DESIGNS &amp; ARTWORK"
-                               style="-fx-font-size: 11px; -fx-font-weight: 700; -fx-text-fill: #62656F; -fx-letter-spacing: 1px;"/>
-                        <Label text="Design Management &amp; Approvals"
-                               style="-fx-font-size: 28px; -fx-font-weight: 700; -fx-text-fill: #15171F;"/>
+                <HBox alignment="CENTER_LEFT" spacing="16" styleClass="page-header">
+                    <VBox spacing="3" HBox.hgrow="ALWAYS">
+                        <Label text="DESIGNS &amp; ARTWORK  •  CREATIVE STUDIO" styleClass="page-breadcrumb"/>
+                        <Label text="Design Management &amp; Approvals" styleClass="page-title"/>
+                        <Label text="Upload customer artwork, assign in-house designers, and approve print files" styleClass="page-subtitle"/>
                     </VBox>
 
-                    <!-- Search Bar in Top Bar -->
                     <HBox alignment="CENTER_RIGHT" spacing="10">
                         <TextField fx:id="searchField"
                                    promptText="🔍  Search by design code, customer or material..."
-                                   prefWidth="340" prefHeight="40"
-                                   style="
-                                       -fx-background-color: white;
-                                       -fx-background-radius: 10;
-                                       -fx-border-color: #E6E0D3;
-                                       -fx-border-radius: 10;
-                                       -fx-border-width: 1;
-                                       -fx-padding: 0 14;
-                                       -fx-font-size: 13px;"/>
+                                   prefWidth="340" prefHeight="38"/>
                     </HBox>
                 </HBox>
             </top>
 
             <!-- Center Content (Form on Left, Table on Right) -->
             <center>
-                <HBox spacing="20"
-                      style="-fx-padding: 8 32 32 32; -fx-background-color: #F6F3EC;">
+                <HBox spacing="18"
+                      style="-fx-padding: 4 28 24 28; -fx-background-color: #F6F3EC;">
 
                     <!-- LEFT FORM CARD -->
-                    <ScrollPane fitToWidth="true" prefWidth="400" minWidth="360"
+                    <ScrollPane fitToWidth="true"
+                                prefWidth="405"
+                                minWidth="355"
                                 style="-fx-background-color: transparent; -fx-border-color: transparent; -fx-padding: 0;">
-                        <VBox spacing="14"
-                              style="
-                                  -fx-background-color: white;
-                                  -fx-background-radius: 16;
-                                  -fx-border-color: #E6E0D3;
-                                  -fx-border-radius: 16;
-                                  -fx-border-width: 1;
-                                  -fx-padding: 20;
-                                  -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.04), 8, 0, 0, 1);">
+                        <VBox spacing="13" styleClass="card">
 
-                            <!-- Form Header -->
                             <VBox spacing="2">
-                                <Label text="Design Specifications"
-                                       style="-fx-font-size: 18px; -fx-font-weight: 700; -fx-text-fill: #15171F;"/>
-                                <Label text="Attach artwork or record in-house design parameters"
-                                       style="-fx-font-size: 12px; -fx-text-fill: #62656F;"/>
+                                <Label text="Design Specifications" styleClass="card-title"/>
+                                <Label text="Attach artwork or record in-house design parameters" styleClass="card-subtitle"/>
                             </VBox>
 
-                            <Separator style="-fx-padding: 2 0;"/>
+                            <Separator/>
 
                             <!-- Design Code -->
                             <VBox spacing="4">
-                                <Label text="Design Code" style="-fx-font-size: 12px; -fx-font-weight: 600; -fx-text-fill: #15171F;"/>
-                                <TextField fx:id="designCodeField" editable="false" prefHeight="34"
-                                           style="-fx-background-color: #F1EFEA; -fx-font-weight: 700; -fx-text-fill: #07768F; -fx-border-color: #E6E0D3; -fx-border-radius: 8; -fx-background-radius: 8;"/>
+                                <Label text="DESIGN CODE" styleClass="field-label"/>
+                                <TextField fx:id="designCodeField"
+                                           editable="false"
+                                           prefHeight="36"
+                                           style="-fx-background-color: #F1EFEA; -fx-font-weight: 700; -fx-text-fill: #087A91;"/>
                             </VBox>
 
                             <!-- Customer Picker -->
                             <VBox spacing="4">
-                                <Label text="Customer *" style="-fx-font-size: 12px; -fx-font-weight: 600; -fx-text-fill: #15171F;"/>
-                                <ComboBox fx:id="customerComboBox" promptText="Select customer..." maxWidth="Infinity" prefHeight="34"
-                                          style="-fx-background-color: white; -fx-border-color: #E6E0D3; -fx-border-radius: 8; -fx-background-radius: 8;"/>
+                                <Label text="CUSTOMER *" styleClass="field-label"/>
+                                <ComboBox fx:id="customerComboBox"
+                                          promptText="Select customer..."
+                                          maxWidth="Infinity"
+                                          prefHeight="36"/>
                             </VBox>
 
                             <!-- Print Category -->
                             <VBox spacing="4">
-                                <Label text="Print Technology / Category *" style="-fx-font-size: 12px; -fx-font-weight: 600; -fx-text-fill: #15171F;"/>
-                                <ComboBox fx:id="printCategoryComboBox" maxWidth="Infinity" prefHeight="34"
-                                          style="-fx-background-color: white; -fx-border-color: #E6E0D3; -fx-border-radius: 8; -fx-background-radius: 8;"/>
+                                <Label text="PRINT TECHNOLOGY / CATEGORY *" styleClass="field-label"/>
+                                <ComboBox fx:id="printCategoryComboBox"
+                                          maxWidth="Infinity"
+                                          prefHeight="36"/>
                             </VBox>
 
                             <!-- Material / Substrate -->
                             <VBox spacing="4">
-                                <Label text="Surface / Substrate Material *" style="-fx-font-size: 12px; -fx-font-weight: 600; -fx-text-fill: #15171F;"/>
-                                <ComboBox fx:id="materialComboBox" maxWidth="Infinity" prefHeight="34"
-                                          style="-fx-background-color: white; -fx-border-color: #E6E0D3; -fx-border-radius: 8; -fx-background-radius: 8;"/>
+                                <Label text="SURFACE / SUBSTRATE MATERIAL *" styleClass="field-label"/>
+                                <ComboBox fx:id="materialComboBox"
+                                          maxWidth="Infinity"
+                                          prefHeight="36"/>
                             </VBox>
 
                             <!-- Source Type & Designer -->
                             <HBox spacing="10">
                                 <VBox spacing="4" HBox.hgrow="ALWAYS">
-                                    <Label text="Artwork Source" style="-fx-font-size: 11px; -fx-font-weight: 600; -fx-text-fill: #15171F;"/>
-                                    <ComboBox fx:id="sourceTypeComboBox" maxWidth="Infinity" prefHeight="34"
-                                              style="-fx-border-color: #E6E0D3; -fx-border-radius: 8;"/>
+                                    <Label text="ARTWORK SOURCE" styleClass="field-label"/>
+                                    <ComboBox fx:id="sourceTypeComboBox" maxWidth="Infinity" prefHeight="36"/>
                                 </VBox>
                                 <VBox spacing="4" HBox.hgrow="ALWAYS">
-                                    <Label text="Assigned Designer" style="-fx-font-size: 11px; -fx-font-weight: 600; -fx-text-fill: #15171F;"/>
-                                    <ComboBox fx:id="designerComboBox" maxWidth="Infinity" prefHeight="34"
-                                              style="-fx-border-color: #E6E0D3; -fx-border-radius: 8;"/>
+                                    <Label text="ASSIGNED DESIGNER" styleClass="field-label"/>
+                                    <ComboBox fx:id="designerComboBox" maxWidth="Infinity" prefHeight="36"/>
                                 </VBox>
                             </HBox>
 
                             <!-- File Attachment -->
                             <VBox spacing="4">
-                                <Label text="Artwork / Model File (PNG, JPG, PDF, SVG, STL)" style="-fx-font-size: 12px; -fx-font-weight: 600; -fx-text-fill: #15171F;"/>
+                                <Label text="ARTWORK / MODEL FILE (PNG, JPG, PDF, SVG, STL)" styleClass="field-label"/>
                                 <HBox spacing="8">
-                                    <TextField fx:id="filePathField" promptText="Select design file..." prefHeight="34" HBox.hgrow="ALWAYS"
-                                               style="-fx-border-color: #E6E0D3; -fx-border-radius: 6;"/>
-                                    <Button text="📁  Browse" onAction="#handleBrowseFile" prefHeight="34" prefWidth="90"
-                                            style="-fx-background-color: #14161F; -fx-text-fill: white; -fx-font-weight: 600; -fx-background-radius: 6; -fx-cursor: hand;"/>
+                                    <TextField fx:id="filePathField"
+                                               promptText="Select design file..."
+                                               prefHeight="36"
+                                               HBox.hgrow="ALWAYS"/>
+                                    <Button text="📁  Browse"
+                                            onAction="#handleBrowseFile"
+                                            prefHeight="36"
+                                            prefWidth="98"
+                                            styleClass="btn-dark"/>
                                 </HBox>
                             </VBox>
 
                             <!-- Status -->
                             <VBox spacing="4">
-                                <Label text="Design Status *" style="-fx-font-size: 12px; -fx-font-weight: 600; -fx-text-fill: #15171F;"/>
-                                <ComboBox fx:id="statusComboBox" maxWidth="Infinity" prefHeight="34"
-                                          style="-fx-background-color: white; -fx-border-color: #E6E0D3; -fx-border-radius: 8; -fx-background-radius: 8;"/>
+                                <Label text="DESIGN STATUS *" styleClass="field-label"/>
+                                <ComboBox fx:id="statusComboBox" maxWidth="Infinity" prefHeight="36"/>
                             </VBox>
 
                             <!-- Design Notes -->
                             <VBox spacing="4">
-                                <Label text="Dimensions &amp; Design Notes" style="-fx-font-size: 12px; -fx-font-weight: 600; -fx-text-fill: #15171F;"/>
-                                <TextArea fx:id="notesArea" promptText="Dimensions (e.g. 10x15cm), color palette, layer thickness..." prefRowCount="3" wrapText="true"
-                                          style="-fx-border-color: #E6E0D3; -fx-border-radius: 8;"/>
+                                <Label text="DIMENSIONS &amp; DESIGN NOTES" styleClass="field-label"/>
+                                <TextArea fx:id="notesArea"
+                                          promptText="Dimensions (e.g. 10x15cm), color palette, layer thickness..."
+                                          prefRowCount="3"
+                                          wrapText="true"/>
                             </VBox>
+
+                            <Separator/>
 
                             <!-- Action Buttons Row 1: Save & Update -->
                             <HBox spacing="10">
-                                <Button fx:id="saveButton" text="💾  Save Design"
-                                        HBox.hgrow="ALWAYS" maxWidth="Infinity" prefHeight="38"
+                                <Button fx:id="saveButton"
+                                        text="💾  Save Design"
+                                        HBox.hgrow="ALWAYS"
+                                        maxWidth="Infinity"
+                                        prefHeight="38"
                                         onAction="#handleSaveDesign"
-                                        style="-fx-background-color: #07768F; -fx-text-fill: white; -fx-font-weight: 700; -fx-background-radius: 8; -fx-cursor: hand;"/>
+                                        styleClass="btn-primary"/>
 
-                                <Button fx:id="updateButton" text="✏️  Update" disable="true"
-                                        prefWidth="100" prefHeight="38"
+                                <Button fx:id="updateButton"
+                                        text="✏️  Update"
+                                        disable="true"
+                                        prefWidth="110"
+                                        prefHeight="38"
                                         onAction="#handleUpdateDesign"
-                                        style="-fx-background-color: #FFE600; -fx-text-fill: #15171F; -fx-font-weight: 700; -fx-background-radius: 8; -fx-cursor: hand;"/>
+                                        styleClass="btn-warning"/>
                             </HBox>
 
                             <!-- Action Buttons Row 2: Quick Approve & Clear -->
                             <HBox spacing="10">
-                                <Button fx:id="approveButton" text="✔  Mark Approved" disable="true"
-                                        HBox.hgrow="ALWAYS" maxWidth="Infinity" prefHeight="34"
+                                <Button fx:id="approveButton"
+                                        text="✔  Mark Approved"
+                                        disable="true"
+                                        HBox.hgrow="ALWAYS"
+                                        maxWidth="Infinity"
+                                        prefHeight="36"
                                         onAction="#handleApproveDesign"
-                                        style="-fx-background-color: #1A7A46; -fx-text-fill: white; -fx-font-weight: 700; -fx-background-radius: 8; -fx-cursor: hand;"/>
+                                        styleClass="btn-success"/>
 
-                                <Button fx:id="clearButton" text="🔄  Clear"
-                                        prefWidth="100" prefHeight="34"
+                                <Button fx:id="clearButton"
+                                        text="🔄  Clear"
+                                        prefWidth="110"
+                                        prefHeight="36"
                                         onAction="#handleClear"
-                                        style="-fx-background-color: #EBE7DF; -fx-text-fill: #62656F; -fx-font-weight: 600; -fx-background-radius: 8; -fx-cursor: hand;"/>
+                                        styleClass="btn-muted"/>
                             </HBox>
 
                         </VBox>
                     </ScrollPane>
 
                     <!-- RIGHT TABLEVIEW CARD -->
-                    <VBox spacing="14" HBox.hgrow="ALWAYS"
-                          style="
-                              -fx-background-color: white;
-                              -fx-background-radius: 16;
-                              -fx-border-color: #E6E0D3;
-                              -fx-border-radius: 16;
-                              -fx-border-width: 1;
-                              -fx-padding: 20;
-                              -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.04), 8, 0, 0, 1);">
+                    <VBox spacing="14" HBox.hgrow="ALWAYS" styleClass="card">
 
-                        <!-- Table Controls Bar -->
                         <HBox alignment="CENTER_LEFT" spacing="12">
                             <VBox spacing="2" HBox.hgrow="ALWAYS">
-                                <Label text="Active Designs Directory"
-                                       style="-fx-font-size: 18px; -fx-font-weight: 700; -fx-text-fill: #15171F;"/>
-                                <Label text="Select a design to view details, update status, or mark approved"
-                                       style="-fx-font-size: 12px; -fx-text-fill: #62656F;"/>
+                                <Label text="Active Designs Directory" styleClass="card-title"/>
+                                <Label text="Select a design to inspect parameters, update status, or mark approved" styleClass="card-subtitle"/>
                             </VBox>
 
-                            <Label text="Filter:" style="-fx-font-size: 12px; -fx-font-weight: 600;"/>
-                            <ComboBox fx:id="filterStatusComboBox" prefWidth="140" prefHeight="34"
-                                      style="-fx-border-color: #E6E0D3; -fx-border-radius: 6;"/>
+                            <Label text="Filter:" style="-fx-font-size: 12px; -fx-font-weight: 700;"/>
+                            <ComboBox fx:id="filterStatusComboBox" prefWidth="150" prefHeight="36"/>
                         </HBox>
 
-                        <Separator style="-fx-padding: 2 0;"/>
+                        <Separator/>
 
-                        <!-- Designs TableView -->
-                        <TableView fx:id="designTable" VBox.vgrow="ALWAYS"
-                                   style="-fx-background-color: transparent; -fx-border-color: #E6E0D3; -fx-border-radius: 10;">
+                        <TableView fx:id="designTable" VBox.vgrow="ALWAYS">
                             <columns>
                                 <TableColumn fx:id="colCode" text="Design #" prefWidth="90"/>
                                 <TableColumn fx:id="colCustomer" text="Customer" prefWidth="140"/>
                                 <TableColumn fx:id="colPhone" text="Phone" prefWidth="105"/>
                                 <TableColumn fx:id="colCategory" text="Category" prefWidth="110"/>
-                                <TableColumn fx:id="colMaterial" text="Material" prefWidth="120"/>
-                                <TableColumn fx:id="colSource" text="Source" prefWidth="110"/>
+                                <TableColumn fx:id="colMaterial" text="Material" prefWidth="115"/>
+                                <TableColumn fx:id="colSource" text="Source" prefWidth="105"/>
                                 <TableColumn fx:id="colDesigner" text="Designer" prefWidth="110"/>
                                 <TableColumn fx:id="colStatus" text="Status" prefWidth="95"/>
-                                <TableColumn fx:id="colFile" text="File Attached" prefWidth="130"/>
+                                <TableColumn fx:id="colFile" text="File Attached" prefWidth="125"/>
                                 <TableColumn fx:id="colDate" text="Date" prefWidth="90"/>
                             </columns>
                             <columnResizePolicy>

@@ -2,6 +2,7 @@ package com.dcroyal.controller;
 
 import com.dcroyal.db.DBConnection;
 import com.dcroyal.tm.DeliveryTM;
+import com.dcroyal.util.ReportUtil;
 import com.dcroyal.util.Session;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -22,12 +23,14 @@ import javafx.stage.Stage;
 import java.sql.*;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * DeliveryController.java
  * Handles island-wide delivery assignments, driver dispatch,
- * automated delivery SMS alerts, and delivery route reports.
+ * and delivery route sheets.
  */
 public class DeliveryController {
 
@@ -331,7 +334,7 @@ public class DeliveryController {
     }
 
     // ============================================================
-    // ACTION 1: DISPATCH / IN TRANSIT (AUTO-SMS TRIGGERED)
+    // ACTION 1: DISPATCH / IN TRANSIT
     // ============================================================
     @FXML
     private void handleDispatch() {
@@ -356,30 +359,12 @@ public class DeliveryController {
             ps2.executeUpdate();
             ps2.close();
 
-            // 3. Dispatch Auto-SMS
-            String smsBody = "Dear " + selectedDelivery.getRecipientName() + ", your DC Royal Printing order (" +
-                             selectedDelivery.getOrderNumber() + ") is now OUT FOR DELIVERY with our driver " +
-                             selectedDelivery.getDriverName() + "! Helpline: 011-2345678.";
-
-            String sql3 = "INSERT INTO sms_notifications (order_id, customer_id, phone_number, trigger_status, message_body, delivery_state) " +
-                          "VALUES (?, (SELECT customer_id FROM orders WHERE order_id = ?), ?, 'OUT_FOR_DELIVERY', ?, 'SENT')";
-            PreparedStatement ps3 = con.prepareStatement(sql3);
-            ps3.setInt(1, selectedDelivery.getOrderId());
-            ps3.setInt(2, selectedDelivery.getOrderId());
-            ps3.setString(3, selectedDelivery.getRecipientPhone());
-            ps3.setString(4, smsBody);
-            ps3.executeUpdate();
-            ps3.close();
-
             // Commit transaction
             con.commit();
             con.setAutoCommit(true);
 
             showAlert(Alert.AlertType.INFORMATION, "Dispatch Confirmed",
-                    "Order " + selectedDelivery.getOrderNumber() + " is now IN TRANSIT!\n\n" +
-                    "📲 AUTO-SMS TRIGGERED:\n" +
-                    "Recipient: " + selectedDelivery.getRecipientPhone() + "\n" +
-                    "Message: \"" + smsBody + "\"");
+                    "Order " + selectedDelivery.getOrderNumber() + " is now IN TRANSIT with driver " + selectedDelivery.getDriverName() + ".");
 
             loadDeliveryKpis();
             loadAllDeliveries();
@@ -394,7 +379,7 @@ public class DeliveryController {
     }
 
     // ============================================================
-    // ACTION 2: MARK AS DELIVERED (AUTO-SMS TRIGGERED)
+    // ACTION 2: MARK AS DELIVERED
     // ============================================================
     @FXML
     private void handleMarkDelivered() {
@@ -419,30 +404,12 @@ public class DeliveryController {
             ps2.executeUpdate();
             ps2.close();
 
-            // 3. Dispatch Delivery Success SMS
-            String smsBody = "Dear " + selectedDelivery.getRecipientName() + ", your DC Royal Printing order (" +
-                             selectedDelivery.getOrderNumber() + ") has been DELIVERED successfully! " +
-                             "Thank you for choosing DC Royal Printing.";
-
-            String sql3 = "INSERT INTO sms_notifications (order_id, customer_id, phone_number, trigger_status, message_body, delivery_state) " +
-                          "VALUES (?, (SELECT customer_id FROM orders WHERE order_id = ?), ?, 'DELIVERED', ?, 'SENT')";
-            PreparedStatement ps3 = con.prepareStatement(sql3);
-            ps3.setInt(1, selectedDelivery.getOrderId());
-            ps3.setInt(2, selectedDelivery.getOrderId());
-            ps3.setString(3, selectedDelivery.getRecipientPhone());
-            ps3.setString(4, smsBody);
-            ps3.executeUpdate();
-            ps3.close();
-
             // Commit transaction
             con.commit();
             con.setAutoCommit(true);
 
             showAlert(Alert.AlertType.INFORMATION, "Delivered Successfully",
-                    "Order " + selectedDelivery.getOrderNumber() + " marked as DELIVERED!\n\n" +
-                    "📲 AUTO-SMS TRIGGERED:\n" +
-                    "Recipient: " + selectedDelivery.getRecipientPhone() + "\n" +
-                    "Message: \"" + smsBody + "\"");
+                    "Order " + selectedDelivery.getOrderNumber() + " has been marked as DELIVERED successfully.");
 
             loadDeliveryKpis();
             loadAllDeliveries();
@@ -492,72 +459,35 @@ public class DeliveryController {
     }
 
     // ============================================================
-    // ACTION 4: PRINT DAILY DELIVERY ROUTE SHEET
+    // ACTION 4: PRINT DAILY DELIVERY ROUTE SHEET — JASPER REPORT
     // ============================================================
     @FXML
     private void handlePrintRouteSheet() {
-        Stage routeStage = new Stage();
-        routeStage.initModality(Modality.APPLICATION_MODAL);
-        routeStage.setTitle("DC Royal Printing — Daily Delivery Manifest & Route Sheet");
-
-        VBox root = new VBox(14);
-        root.setPadding(new Insets(26));
-        root.setStyle("-fx-background-color: white; -fx-font-family: 'Segoe UI', sans-serif;");
-        root.setAlignment(Pos.TOP_CENTER);
-        root.setPrefWidth(540);
-
-        Label brand = new Label("DC ROYAL PRINTING");
-        brand.setStyle("-fx-font-size: 20px; -fx-font-weight: 700; -fx-text-fill: #14161F;");
-
-        Label sub = new Label("Island-Wide Delivery Manifest & Route Sheet — " + LocalDate.now().toString());
-        sub.setStyle("-fx-font-size: 11px; -fx-text-fill: #62656F; -fx-font-weight: 600;");
-
-        Separator sep1 = new Separator();
-
-        VBox itemsBox = new VBox(8);
-        itemsBox.getChildren().add(new Label("TODAY'S SCHEDULED PARCELS:"));
-
-        int count = 0;
-        for (DeliveryTM d : deliveryList) {
-            if (d.getScheduledDate().equals(LocalDate.now().toString()) || d.getDeliveryStatus().equals("IN_TRANSIT")) {
-                count++;
-                HBox row = new HBox(10);
-                VBox info = new VBox(2);
-                Label title = new Label(count + ". " + d.getOrderNumber() + " — " + d.getRecipientName() + " (" + d.getRecipientPhone() + ")");
-                title.setStyle("-fx-font-weight: 700; -fx-font-size: 12px;");
-                Label addr = new Label("   📍 " + d.getDeliveryAddress());
-                addr.setStyle("-fx-font-size: 11px; -fx-text-fill: #62656F;");
-                info.getChildren().addAll(title, addr);
-                HBox.setHgrow(info, Priority.ALWAYS);
-
-                Label statusBadge = new Label("[" + d.getDeliveryStatus() + "]");
-                statusBadge.setStyle("-fx-font-weight: 700; -fx-text-fill: #07768F; -fx-font-size: 11px;");
-
-                row.getChildren().addAll(info, statusBadge);
-                itemsBox.getChildren().add(row);
+        try {
+            // Filter today's deliveries
+            List<DeliveryTM> todayList = new ArrayList<>();
+            for (DeliveryTM d : deliveryList) {
+                if (d.getScheduledDate().equals(LocalDate.now().toString()) || d.getDeliveryStatus().equals("IN_TRANSIT")) {
+                    todayList.add(d);
+                }
             }
+
+            if (todayList.isEmpty()) {
+                showAlert(Alert.AlertType.INFORMATION, "No Deliveries", "No parcels are scheduled for delivery today.");
+                return;
+            }
+
+            Map<String, Object> params = new HashMap<>();
+            params.put("reportDate", LocalDate.now().toString());
+            params.put("totalParcels", String.valueOf(todayList.size()));
+
+            ReportUtil.generateReport(
+                "/com/dcroyal/report/DailyDeliveryRouteSheet.jrxml", params, todayList
+            );
+
+        } catch (Exception e) {
+            showAlert(Alert.AlertType.ERROR, "Report Error", "Failed to generate route sheet: " + e.getMessage());
         }
-
-        if (count == 0) {
-            itemsBox.getChildren().add(new Label("No parcels scheduled for delivery today."));
-        }
-
-        Separator sep2 = new Separator();
-
-        Label footer = new Label("Driver Signature: _________________________    Date: " + LocalDate.now());
-        footer.setStyle("-fx-font-size: 12px; -fx-font-weight: 600; -fx-text-fill: #15171F;");
-
-        Button closeBtn = new Button("✔  Done / Print Route Sheet");
-        closeBtn.setMaxWidth(Double.MAX_VALUE);
-        closeBtn.setPrefHeight(38);
-        closeBtn.setStyle("-fx-background-color: #07768F; -fx-text-fill: white; -fx-font-weight: 700; -fx-background-radius: 8; -fx-cursor: hand;");
-        closeBtn.setOnAction(e -> routeStage.close());
-
-        root.getChildren().addAll(brand, sub, sep1, itemsBox, sep2, footer, closeBtn);
-
-        Scene scene = new Scene(root);
-        routeStage.setScene(scene);
-        routeStage.showAndWait();
     }
 
     // ============================================================

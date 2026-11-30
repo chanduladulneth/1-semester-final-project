@@ -9,7 +9,6 @@ public class PackingOrderTM {
     private int orderId;
     private int customerId;
     private String orderNumber;
-    private String qrCodeToken;
     private String customerName;
     private String customerPhone;
     private String deliveryRequired;
@@ -21,13 +20,12 @@ public class PackingOrderTM {
     public PackingOrderTM() {
     }
 
-    public PackingOrderTM(int orderId, int customerId, String orderNumber, String qrCodeToken,
+    public PackingOrderTM(int orderId, int customerId, String orderNumber,
                           String customerName, String customerPhone, String deliveryRequired,
                           String deliveryCity, String deliveryAddress, String orderStatus, String dueDate) {
         this.orderId = orderId;
         this.customerId = customerId;
         this.orderNumber = orderNumber;
-        this.qrCodeToken = qrCodeToken;
         this.customerName = customerName;
         this.customerPhone = customerPhone;
         this.deliveryRequired = deliveryRequired;
@@ -59,14 +57,6 @@ public class PackingOrderTM {
 
     public void setOrderNumber(String orderNumber) {
         this.orderNumber = orderNumber;
-    }
-
-    public String getQrCodeToken() {
-        return qrCodeToken;
-    }
-
-    public void setQrCodeToken(String qrCodeToken) {
-        this.qrCodeToken = qrCodeToken;
     }
 
     public String getCustomerName() {

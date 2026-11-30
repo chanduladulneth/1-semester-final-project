@@ -10,7 +10,6 @@ D:\software project\DCRoyalPrinting\src\main\java\com\dcroyal\controller\Invento
 D:\software project\DCRoyalPrinting\src\main\java\com\dcroyal\controller\InventoryDashboardController.java
 D:\software project\DCRoyalPrinting\src\main\java\com\dcroyal\controller\LoginController.java
 D:\software project\DCRoyalPrinting\src\main\java\com\dcroyal\controller\ManagerDashboardController.java
-D:\software project\DCRoyalPrinting\src\main\java\com\dcroyal\controller\NetworkDashboardController.java
 D:\software project\DCRoyalPrinting\src\main\java\com\dcroyal\controller\OperatorDashboardController.java
 D:\software project\DCRoyalPrinting\src\main\java\com\dcroyal\controller\OrderController.java
 D:\software project\DCRoyalPrinting\src\main\java\com\dcroyal\controller\OwnerDashboardController.java
@@ -19,6 +18,7 @@ D:\software project\DCRoyalPrinting\src\main\java\com\dcroyal\controller\Packing
 D:\software project\DCRoyalPrinting\src\main\java\com\dcroyal\controller\PrintQueueController.java
 D:\software project\DCRoyalPrinting\src\main\java\com\dcroyal\controller\SalaryController.java
 D:\software project\DCRoyalPrinting\src\main\java\com\dcroyal\controller\SidebarController.java
+D:\software project\DCRoyalPrinting\src\main\java\com\dcroyal\controller\StockRequestController.java
 D:\software project\DCRoyalPrinting\src\main\java\com\dcroyal\controller\UserController.java
 D:\software project\DCRoyalPrinting\src\main\java\com\dcroyal\db\DBConnection.java
 D:\software project\DCRoyalPrinting\src\main\java\com\dcroyal\dto\AttendanceDTO.java
@@ -54,4 +54,5 @@ D:\software project\DCRoyalPrinting\src\main\java\com\dcroyal\tm\RoleTM.java
 D:\software project\DCRoyalPrinting\src\main\java\com\dcroyal\tm\SalaryTM.java
 D:\software project\DCRoyalPrinting\src\main\java\com\dcroyal\tm\UserTM.java
 D:\software project\DCRoyalPrinting\src\main\java\com\dcroyal\util\PasswordUtil.java
+D:\software project\DCRoyalPrinting\src\main\java\com\dcroyal\util\ReportUtil.java
 D:\software project\DCRoyalPrinting\src\main\java\com\dcroyal\util\Session.java

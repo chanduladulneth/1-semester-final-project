@@ -9,17 +9,17 @@ import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
 import javafx.collections.transformation.SortedList;
 import javafx.fxml.FXML;
-import javafx.geometry.Insets;
-import javafx.geometry.Pos;
-import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
-import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
-import javafx.stage.Modality;
-import javafx.stage.Stage;
+import javafx.stage.FileChooser;
+
+import java.io.File;
+import java.io.FileWriter;
+import java.io.IOException;
+import java.io.PrintWriter;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -74,7 +74,7 @@ public class SalaryController {
     @FXML private Label  selectedNetLabel;
     @FXML private Button approveSalaryButton;
     @FXML private Button markPaidButton;
-    @FXML private Button printPaySlipButton;
+    @FXML private Button exportExcelButton;
 
     // ============================================================
     // FXML: TAB 2 - PROCESS & SUBMIT PAYROLL
@@ -365,7 +365,6 @@ public class SalaryController {
             selectedNetLabel.setText("-");
             approveSalaryButton.setDisable(true);
             markPaidButton.setDisable(true);
-            printPaySlipButton.setDisable(true);
             return;
         }
 
@@ -379,7 +378,6 @@ public class SalaryController {
         String status = tm.getApprovalStatus();
         approveSalaryButton.setDisable(!status.equals("PENDING_OWNER"));
         markPaidButton.setDisable(status.equals("PAID"));
-        printPaySlipButton.setDisable(false);
     }
 
     // ============================================================
@@ -455,107 +453,66 @@ public class SalaryController {
     }
 
     // ============================================================
-    // ACTION: PRINT OFFICIAL PAYSLIP MODAL
+    // ACTION: EXPORT PAYROLL TABLE DATA TO EXCEL (CSV)
     // ============================================================
     @FXML
-    private void handlePrintPaySlip() {
-        if (selectedSalary == null) return;
+    private void handleExportPayrollToExcel() {
+        List<SalaryTM> dataToExport = salaryTable.getItems();
+        if (dataToExport == null || dataToExport.isEmpty()) {
+            showAlert(Alert.AlertType.WARNING, "No Data", "There are no payroll records available to export.");
+            return;
+        }
 
-        Stage slipStage = new Stage();
-        slipStage.initModality(Modality.APPLICATION_MODAL);
-        slipStage.setTitle("DC Royal Printing — Official Salary Pay Slip");
+        FileChooser fileChooser = new FileChooser();
+        fileChooser.setTitle("Export Payroll Data to Excel");
 
-        VBox root = new VBox(14);
-        root.setPadding(new Insets(26));
-        root.setStyle("-fx-background-color: white; -fx-font-family: 'Segoe UI', sans-serif;");
-        root.setAlignment(Pos.CENTER);
-        root.setPrefWidth(480);
+        String selectedMonth = monthFilterComboBox.getValue();
+        if (selectedMonth == null || selectedMonth.trim().isEmpty() || selectedMonth.equalsIgnoreCase("ALL")) {
+            selectedMonth = YearMonth.now().toString();
+        }
+        fileChooser.setInitialFileName("DC_Royal_Payroll_" + selectedMonth + ".csv");
+        fileChooser.getExtensionFilters().addAll(
+                new FileChooser.ExtensionFilter("CSV / Excel (*.csv)", "*.csv"),
+                new FileChooser.ExtensionFilter("All Files", "*.*")
+        );
 
-        Label brand = new Label("DC ROYAL PRINTING");
-        brand.setStyle("-fx-font-size: 20px; -fx-font-weight: 700; -fx-text-fill: #14161F;");
+        File file = fileChooser.showSaveDialog(salaryTable.getScene().getWindow());
+        if (file == null) return;
 
-        Label sub = new Label("OFFICIAL SALARY & REMUNERATION SLIP");
-        sub.setStyle("-fx-font-size: 11px; -fx-font-weight: 700; -fx-text-fill: #07768F; -fx-letter-spacing: 1px;");
+        try (PrintWriter writer = new PrintWriter(new FileWriter(file))) {
+            // Write CSV Header
+            writer.println("Salary ID,Employee Name,Role,Salary Month,Basic Salary (LKR),Overtime / Allowance (LKR),Deductions (LKR),Net Payable (LKR),Approval Status,Submitted By,Approved By");
 
-        Separator sep1 = new Separator();
+            // Write Data Rows
+            for (SalaryTM tm : dataToExport) {
+                writer.printf("%d,\"%s\",\"%s\",\"%s\",%.2f,%.2f,%.2f,%.2f,\"%s\",\"%s\",\"%s\"%n",
+                        tm.getSalaryId(),
+                        escapeCsv(tm.getEmployeeName()),
+                        escapeCsv(tm.getRoleName()),
+                        escapeCsv(tm.getSalaryMonth()),
+                        tm.getBasicAmount(),
+                        tm.getOvertimeAllowance(),
+                        tm.getDeductions(),
+                        tm.getNetSalary(),
+                        escapeCsv(tm.getApprovalStatus()),
+                        escapeCsv(tm.getSubmittedByName()),
+                        escapeCsv(tm.getApprovedByName())
+                );
+            }
 
-        // Employee Info Grid
-        GridPane grid = new GridPane();
-        grid.setHgap(12);
-        grid.setVgap(8);
-        grid.setAlignment(Pos.CENTER);
+            showAlert(Alert.AlertType.INFORMATION, "Export Successful",
+                    "Payroll data exported successfully (" + dataToExport.size() + " records) to:\n" + file.getAbsolutePath());
 
-        grid.add(new Label("Employee Name:"), 0, 0);
-        Label nameVal = new Label(selectedSalary.getEmployeeName());
-        nameVal.setStyle("-fx-font-weight: 700; -fx-font-size: 13px;");
-        grid.add(nameVal, 1, 0);
-
-        grid.add(new Label("Designation / Role:"), 0, 1);
-        grid.add(new Label(selectedSalary.getRoleName()), 1, 1);
-
-        grid.add(new Label("Salary Month:"), 0, 2);
-        Label monthVal = new Label(selectedSalary.getSalaryMonth());
-        monthVal.setStyle("-fx-font-weight: 700;");
-        grid.add(monthVal, 1, 2);
-
-        grid.add(new Label("Payment Status:"), 0, 3);
-        Label statVal = new Label(selectedSalary.getApprovalStatus());
-        statVal.setStyle("-fx-font-weight: 700; -fx-text-fill: #1A7A46;");
-        grid.add(statVal, 1, 3);
-
-        Separator sep2 = new Separator();
-
-        // Earnings and Deductions
-        GridPane finGrid = new GridPane();
-        finGrid.setHgap(16);
-        finGrid.setVgap(8);
-        finGrid.setAlignment(Pos.CENTER);
-
-        finGrid.add(new Label("Basic Salary:"), 0, 0);
-        finGrid.add(new Label(selectedSalary.getBasicAmountFormatted()), 1, 0);
-
-        finGrid.add(new Label("Overtime & Allowances:"), 0, 1);
-        finGrid.add(new Label("+ " + selectedSalary.getOvertimeAllowanceFormatted()), 1, 1);
-
-        finGrid.add(new Label("Deductions (EPF/ETF/Adv):"), 0, 2);
-        Label dedVal = new Label("- " + selectedSalary.getDeductionsFormatted());
-        dedVal.setStyle("-fx-text-fill: #B8134F;");
-        finGrid.add(dedVal, 1, 2);
-
-        Separator sep3 = new Separator();
-
-        HBox netBox = new HBox(12);
-        netBox.setAlignment(Pos.CENTER);
-        netBox.setStyle("-fx-background-color: #F6F3EC; -fx-padding: 12; -fx-background-radius: 8;");
-        Label netLbl = new Label("NET REMUNERATION PAYABLE: ");
-        netLbl.setStyle("-fx-font-weight: 700; -fx-font-size: 13px; -fx-text-fill: #15171F;");
-        Label netAmount = new Label(selectedSalary.getNetSalaryFormatted());
-        netAmount.setStyle("-fx-font-weight: 700; -fx-font-size: 18px; -fx-text-fill: #07768F;");
-        netBox.getChildren().addAll(netLbl, netAmount);
-
-        HBox sigBox = new HBox(20);
-        sigBox.setAlignment(Pos.CENTER);
-        sigBox.setPadding(new Insets(10, 0, 0, 0));
-        Label empSig = new Label("Staff Signature: __________________");
-        empSig.setStyle("-fx-font-size: 11px; -fx-text-fill: #62656F;");
-        Label appSig = new Label("Authorized: " + selectedSalary.getApprovedByName());
-        appSig.setStyle("-fx-font-size: 11px; -fx-text-fill: #62656F; -fx-font-weight: 600;");
-        sigBox.getChildren().addAll(empSig, appSig);
-
-        Button closeBtn = new Button("✔  Print & Close");
-        closeBtn.setMaxWidth(Double.MAX_VALUE);
-        closeBtn.setPrefHeight(38);
-        closeBtn.setStyle("-fx-background-color: #07768F; -fx-text-fill: white; -fx-font-weight: 700; -fx-background-radius: 8; -fx-cursor: hand;");
-        closeBtn.setOnAction(e -> slipStage.close());
-
-        root.getChildren().addAll(brand, sub, sep1, grid, sep2, finGrid, sep3, netBox, sigBox, closeBtn);
-
-        Scene scene = new Scene(root);
-        slipStage.setScene(scene);
-        slipStage.showAndWait();
+        } catch (IOException e) {
+            showAlert(Alert.AlertType.ERROR, "Export Failed",
+                    "Failed to export payroll file: " + e.getMessage());
+        }
     }
 
-    // ============================================================
+    private String escapeCsv(String value) {
+        if (value == null) return "";
+        return value.replace("\"", "\"\"");
+    }
     // TAB 2: SUBMIT SALARY RECORD (CREATE OR UPDATE)
     // ============================================================
     @FXML

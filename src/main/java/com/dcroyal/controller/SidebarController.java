@@ -82,9 +82,7 @@ public class SidebarController {
                     {"👷   Employees",    "EMPLOYEES"},
                     {"💰   Salary",       "SALARY"},
                     {"💳   Expenses",     "EXPENSES"},
-                    {"📊   Reports",      "REPORTS"},
                     {"👤   Users",        "USERS"},
-                    {"⚙️   Settings",     "SETTINGS"},
                     {"🚪   Logout",       "LOGOUT"}
                 };
             case "MANAGER":
@@ -96,7 +94,6 @@ public class SidebarController {
                     {"📅   Attendance",   "ATTENDANCE"},
                     {"💰   Salary",       "SALARY"},
                     {"💳   Expenses",     "EXPENSES"},
-                    {"📊   Reports",      "REPORTS"},
                     {"🚪   Logout",       "LOGOUT"}
                 };
             case "COUNTER_STAFF":
@@ -105,7 +102,6 @@ public class SidebarController {
                     {"👥   Customers",    "CUSTOMERS"},
                     {"➕   New Order",    "NEW_ORDER"},
                     {"📋   Orders",       "ORDERS"},
-                    {"🔍   QR Scan",      "QR_SCAN"},
                     {"🚪   Logout",       "LOGOUT"}
                 };
             case "DESIGNER":
@@ -126,33 +122,23 @@ public class SidebarController {
                 return new String[][]{
                     {"🏠   Dashboard",    "DASHBOARD"},
                     {"📦   Inventory",    "INVENTORY"},
-                    {"📊   Stock Report", "STOCK_REPORT"},
                     {"🚪   Logout",       "LOGOUT"}
                 };
             case "PACKING_STAFF":
                 return new String[][]{
                     {"🏠   Dashboard",    "DASHBOARD"},
                     {"📫   Pack Orders",  "PACK_ORDERS"},
-                    {"📄   Packing Report","PACKING_REPORT"},
                     {"🚪   Logout",       "LOGOUT"}
                 };
             case "DELIVERY_STAFF":
                 return new String[][]{
                     {"🏠   Dashboard",    "DASHBOARD"},
                     {"🚚   My Deliveries","MY_DELIVERIES"},
-                    {"📄   Delivery Report","DELIVERY_REPORT"},
-                    {"🚪   Logout",       "LOGOUT"}
-                };
-            case "NETWORK_ADMIN":
-                return new String[][]{
-                    {"🏠   Dashboard",    "DASHBOARD"},
-                    {"🌐   Network Monitor","NETWORK_MONITOR"},
                     {"🚪   Logout",       "LOGOUT"}
                 };
             default:
                 return new String[][]{
-                    {"🏠   Dashboard", "DASHBOARD"},
-                    {"🚪   Logout",    "LOGOUT"}
+                    {"🚪   Logout", "LOGOUT"}
                 };
         }
     }
@@ -188,11 +174,11 @@ public class SidebarController {
         } else if (screen.equals("STOCK_REQUEST")) {
             navigateTo("/com/dcroyal/view/StockRequestView.fxml",
                     "DC Royal Printing — Stock Request");
-        } else if (screen.equals("INVENTORY") || screen.equals("STOCK_REPORT")) {
-            navigateTo("/com/dcroyal/view/InventoryView.fxml", "DC Royal Printing — Inventory & QR Card Stock Tracking");
-        } else if (screen.equals("PACKING") || screen.equals("PACK_ORDERS") || screen.equals("PACKING_REPORT")) {
+        } else if (screen.equals("INVENTORY")) {
+            navigateTo("/com/dcroyal/view/InventoryView.fxml", "DC Royal Printing — Inventory & Stock Tracking");
+        } else if (screen.equals("PACKING") || screen.equals("PACK_ORDERS")) {
             navigateTo("/com/dcroyal/view/PackingView.fxml", "DC Royal Printing — Packing & Delivery Management");
-        } else if (screen.equals("DELIVERIES") || screen.equals("MY_DELIVERIES") || screen.equals("DELIVERY_REPORT")) {
+        } else if (screen.equals("DELIVERIES") || screen.equals("MY_DELIVERIES")) {
             navigateTo("/com/dcroyal/view/DeliveryView.fxml", "DC Royal Printing — Delivery Management & Driver Routing");
         } else if (screen.equals("EMPLOYEES") || screen.equals("ATTENDANCE")) {
             navigateTo("/com/dcroyal/view/EmployeeView.fxml", "DC Royal Printing — Employee & Attendance Management");
@@ -224,8 +210,9 @@ public class SidebarController {
             case "INVENTORY_STAFF": fxmlFile = "/com/dcroyal/view/InventoryDashboard.fxml"; break;
             case "PACKING_STAFF":   fxmlFile = "/com/dcroyal/view/PackingDashboard.fxml"; break;
             case "DELIVERY_STAFF":  fxmlFile = "/com/dcroyal/view/DeliveryDashboard.fxml"; break;
-            case "NETWORK_ADMIN":   fxmlFile = "/com/dcroyal/view/NetworkDashboard.fxml"; break;
-            default:                fxmlFile = "/com/dcroyal/view/OwnerDashboard.fxml"; break;
+            default:
+                handleLogout();
+                return;
         }
 
         navigateTo(fxmlFile, "DC Royal Printing — " + user.getRoleName() + " Dashboard");
@@ -245,6 +232,7 @@ public class SidebarController {
             Stage stage = (Stage) navBox.getScene().getWindow();
             stage.setScene(scene);
             stage.setTitle(title);
+            stage.setMaximized(true);
 
         } catch (Exception e) {
             System.out.println("Navigation error to " + fxmlPath + ": " + e.getMessage());
@@ -274,13 +262,14 @@ public class SidebarController {
             Stage stage = (Stage) navBox.getScene().getWindow();
             stage.setScene(scene);
             stage.setTitle("DC Royal Printing — Staff Login");
-            stage.setMinWidth(0);
-            stage.setMinHeight(0);
             stage.setMaximized(false);
-            stage.setResizable(false);
-            stage.setWidth(900);
-            stage.setHeight(600);
+            stage.setMinWidth(960);
+            stage.setMinHeight(640);
+            stage.setResizable(true);
+            stage.setWidth(1180);
+            stage.setHeight(760);
             stage.centerOnScreen();
+            stage.setMaximized(true);
 
         } catch (Exception e) {
             System.out.println("Logout error: " + e.getMessage());

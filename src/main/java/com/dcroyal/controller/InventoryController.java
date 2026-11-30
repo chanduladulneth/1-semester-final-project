@@ -25,8 +25,8 @@ import java.util.Optional;
  * Handles inventory and stock operations:
  * - Stock items CRUD with low-stock warnings
  * - Total stock valuation & KPI metrics
- * - Physical QR card scanning/validation for Printer Operators
- * - Stock deduction and audit logging via QR card access
+ * - Direct stock issuance to operators/staff
+ * - Stock deduction and audit logging
  */
 public class InventoryController {
 
@@ -64,9 +64,8 @@ public class InventoryController {
     @FXML private TextField        searchField;
     @FXML private ComboBox<String> filterCategoryComboBox;
 
-    // ---- FXML TAB 2: QR Card Stock Issue & Logs ----
-    @FXML private TextField        cardQrField;
-    @FXML private Label            cardValidationLabel;
+    // ---- FXML TAB 2: Stock Issue & Logs ----
+    @FXML private ComboBox<String> issueStaffComboBox;
     @FXML private ComboBox<String> issueItemComboBox;
     @FXML private TextField        issueQuantityField;
     @FXML private ComboBox<String> issueOrderComboBox;
@@ -76,7 +75,6 @@ public class InventoryController {
     @FXML private TableView<QrInventoryLogTM> qrLogsTable;
     @FXML private TableColumn<QrInventoryLogTM, Integer> colLogId;
     @FXML private TableColumn<QrInventoryLogTM, String>  colLogOperator;
-    @FXML private TableColumn<QrInventoryLogTM, String>  colLogCard;
     @FXML private TableColumn<QrInventoryLogTM, String>  colLogItem;
     @FXML private TableColumn<QrInventoryLogTM, Double>  colLogQty;
     @FXML private TableColumn<QrInventoryLogTM, String>  colLogUnit;
@@ -89,12 +87,9 @@ public class InventoryController {
     private ObservableList<QrInventoryLogTM> logList = FXCollections.observableArrayList();
 
     // Mapping lists for Issue combos
+    private List<Integer> issueStaffIdList = new ArrayList<>();
     private List<Integer> issueItemIdList = new ArrayList<>();
     private List<Integer> issueOrderIdList = new ArrayList<>();
-
-    // Validated QR card info
-    private Integer validatedCardId = null;
-    private Integer validatedOperatorId = null;
 
     // Currently selected item
     private InventoryItemTM selectedItem = null;
@@ -115,10 +110,9 @@ public class InventoryController {
         colStatus.setCellValueFactory(new PropertyValueFactory<>("stockStatus"));
         inventoryTable.setItems(itemList);
 
-        // Link QR Logs Table columns
+        // Link Logs Table columns
         colLogId.setCellValueFactory(new PropertyValueFactory<>("logId"));
         colLogOperator.setCellValueFactory(new PropertyValueFactory<>("operatorName"));
-        colLogCard.setCellValueFactory(new PropertyValueFactory<>("cardQrCode"));
         colLogItem.setCellValueFactory(new PropertyValueFactory<>("itemName"));
         colLogQty.setCellValueFactory(new PropertyValueFactory<>("quantityTaken"));
         colLogUnit.setCellValueFactory(new PropertyValueFactory<>("unitOfMeasure"));
@@ -254,17 +248,17 @@ public class InventoryController {
     }
 
     // ============================================================
-    // LOAD QR INVENTORY LOGS
+    // LOAD INVENTORY ISSUE LOGS
     // ============================================================
     private void loadQrLogs() {
         logList.clear();
-        String sql = "SELECT l.log_id, u.full_name as operator_name, q.card_qr_code, " +
+        String sql = "SELECT l.log_id, u.full_name as operator_name, COALESCE(q.card_qr_code, 'Standard') as card_qr_code, " +
                      "i.item_name, l.quantity_taken, i.unit_of_measure, " +
                      "COALESCE(o.order_number, 'Workshop General') as order_number, " +
                      "COALESCE(l.remarks, '-') as remarks, " +
                      "DATE_FORMAT(l.taken_at, '%Y-%m-%d %H:%i') as taken_time " +
                      "FROM qr_inventory_logs l " +
-                     "JOIN qr_access_cards q ON l.card_id = q.card_id " +
+                     "LEFT JOIN qr_access_cards q ON l.card_id = q.card_id " +
                      "JOIN users u ON l.operator_id = u.user_id " +
                      "JOIN inventory_items i ON l.item_id = i.item_id " +
                      "LEFT JOIN orders o ON l.order_id = o.order_id " +
@@ -292,14 +286,16 @@ public class InventoryController {
             rs.close(); ps.close();
 
         } catch (SQLException e) {
-            System.out.println("Error loading QR logs: " + e.getMessage());
+            System.out.println("Error loading stock issue logs: " + e.getMessage());
         }
     }
 
     // ============================================================
-    // LOAD DROPDOWNS FOR QR ISSUE FORM
+    // LOAD DROPDOWNS FOR ISSUE FORM
     // ============================================================
     private void loadIssueDropdowns() {
+        issueStaffComboBox.getItems().clear();
+        issueStaffIdList.clear();
         issueItemComboBox.getItems().clear();
         issueItemIdList.clear();
         issueOrderComboBox.getItems().clear();
@@ -307,6 +303,24 @@ public class InventoryController {
 
         try {
             Connection con = DBConnection.getConnection();
+
+            // Load staff members
+            String sqlStaff = "SELECT u.user_id, u.full_name, r.role_name FROM users u " +
+                              "JOIN roles r ON u.role_id = r.role_id " +
+                              "WHERE u.is_active = 1 ORDER BY u.full_name ASC";
+            PreparedStatement psStaff = con.prepareStatement(sqlStaff);
+            ResultSet rsStaff = psStaff.executeQuery();
+            while (rsStaff.next()) {
+                issueStaffIdList.add(rsStaff.getInt("user_id"));
+                issueStaffComboBox.getItems().add(
+                        rsStaff.getString("full_name") + " (" + rsStaff.getString("role_name") + ")"
+                );
+            }
+            rsStaff.close(); psStaff.close();
+
+            if (!issueStaffComboBox.getItems().isEmpty()) {
+                issueStaffComboBox.getSelectionModel().selectFirst();
+            }
 
             // Load items with current stock info
             String sql1 = "SELECT item_id, item_name, current_stock, unit_of_measure FROM inventory_items ORDER BY item_name ASC";
@@ -540,71 +554,16 @@ public class InventoryController {
     }
 
     // ============================================================
-    // TAB 2: VALIDATE QR ACCESS CARD
-    // ============================================================
-    @FXML
-    private void handleValidateCard() {
-        String cardCode = cardQrField.getText().trim();
-        if (cardCode.isEmpty()) {
-            cardValidationLabel.setText("❌ Please enter or scan a card QR token.");
-            cardValidationLabel.setStyle("-fx-text-fill: #B8134F; -fx-font-weight: 700;");
-            validatedCardId = null;
-            validatedOperatorId = null;
-            issueStockButton.setDisable(true);
-            return;
-        }
-
-        String sql = "SELECT c.card_id, c.assigned_user_id, u.full_name, c.is_active " +
-                     "FROM qr_access_cards c " +
-                     "JOIN users u ON c.assigned_user_id = u.user_id " +
-                     "WHERE c.card_qr_code = ?";
-
-        try {
-            Connection con = DBConnection.getConnection();
-            PreparedStatement ps = con.prepareStatement(sql);
-            ps.setString(1, cardCode);
-            ResultSet rs = ps.executeQuery();
-
-            if (rs.next()) {
-                boolean active = rs.getBoolean("is_active");
-                if (active) {
-                    validatedCardId = rs.getInt("card_id");
-                    validatedOperatorId = rs.getInt("assigned_user_id");
-                    String opName = rs.getString("full_name");
-
-                    cardValidationLabel.setText("✔ Valid Card: " + opName + " (Authorized)");
-                    cardValidationLabel.setStyle("-fx-text-fill: #1A7A46; -fx-font-weight: 700; -fx-font-size: 13px;");
-                    issueStockButton.setDisable(false);
-                } else {
-                    cardValidationLabel.setText("❌ Access Denied: Card is inactive/revoked.");
-                    cardValidationLabel.setStyle("-fx-text-fill: #B8134F; -fx-font-weight: 700;");
-                    validatedCardId = null;
-                    validatedOperatorId = null;
-                    issueStockButton.setDisable(true);
-                }
-            } else {
-                cardValidationLabel.setText("❌ Card Not Found: Invalid token.");
-                cardValidationLabel.setStyle("-fx-text-fill: #B8134F; -fx-font-weight: 700;");
-                validatedCardId = null;
-                validatedOperatorId = null;
-                issueStockButton.setDisable(true);
-            }
-            rs.close(); ps.close();
-
-        } catch (SQLException e) {
-            showAlert(Alert.AlertType.ERROR, "Database Error", "Failed to validate card: " + e.getMessage());
-        }
-    }
-
-    // ============================================================
-    // TAB 2: ISSUE STOCK VIA QR CARD (ATOMIC DB TRANSACTION)
+    // TAB 2: ISSUE STOCK (ATOMIC DB TRANSACTION)
     // ============================================================
     @FXML
     private void handleIssueStock() {
-        if (validatedCardId == null || validatedOperatorId == null) {
-            showAlert(Alert.AlertType.WARNING, "Card Not Validated", "Please scan or enter and validate an active QR Access Card first.");
+        int staffIdx = issueStaffComboBox.getSelectionModel().getSelectedIndex();
+        if (staffIdx < 0 || staffIdx >= issueStaffIdList.size()) {
+            showAlert(Alert.AlertType.WARNING, "Staff Required", "Please select a staff member to issue stock to.");
             return;
         }
+        int operatorId = issueStaffIdList.get(staffIdx);
 
         int itemIdx = issueItemComboBox.getSelectionModel().getSelectedIndex();
         if (itemIdx < 0 || itemIdx >= issueItemIdList.size()) {
@@ -661,14 +620,25 @@ public class InventoryController {
             psDeduct.executeUpdate();
             psDeduct.close();
 
+            // Find a card_id to satisfy foreign key constraint if table enforces one
+            Integer cardId = null;
+            try {
+                PreparedStatement psCard = con.prepareStatement("SELECT card_id FROM qr_access_cards LIMIT 1");
+                ResultSet rsCard = psCard.executeQuery();
+                if (rsCard.next()) {
+                    cardId = rsCard.getInt("card_id");
+                }
+                rsCard.close(); psCard.close();
+            } catch (SQLException ignored) {}
+
             // 3. Insert audit log
             String logSql = "INSERT INTO qr_inventory_logs (card_id, item_id, order_id, operator_id, " +
                             "approved_by, quantity_taken, remarks) VALUES (?, ?, ?, ?, ?, ?, ?)";
             PreparedStatement psLog = con.prepareStatement(logSql);
-            psLog.setInt(1, validatedCardId);
+            if (cardId != null) psLog.setInt(1, cardId); else psLog.setNull(1, java.sql.Types.INTEGER);
             psLog.setInt(2, itemId);
             if (orderId != null) psLog.setInt(3, orderId); else psLog.setNull(3, java.sql.Types.INTEGER);
-            psLog.setInt(4, validatedOperatorId);
+            psLog.setInt(4, operatorId);
             psLog.setInt(5, approverId);
             psLog.setDouble(6, quantity);
             psLog.setString(7, remarks.isEmpty() ? null : remarks);
@@ -682,7 +652,7 @@ public class InventoryController {
             showAlert(Alert.AlertType.INFORMATION, "Stock Issued Successfully",
                     "Issued " + quantity + " " + unit + " of " + itemName + ".\n" +
                     "Remaining stock: " + (currentStock - quantity) + " " + unit + "\n" +
-                    "Transaction logged in QR Audit Records.");
+                    "Transaction logged in Stock Audit Records.");
 
             // Reset inputs & refresh
             issueQuantityField.setText("1");
