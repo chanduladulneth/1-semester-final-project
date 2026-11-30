@@ -83,7 +83,6 @@ public class SidebarController {
                     {"💰   Salary",       "SALARY"},
                     {"💳   Expenses",     "EXPENSES"},
                     {"👤   Users",        "USERS"},
-                    {"⚙️   Settings",     "SETTINGS"},
                     {"🚪   Logout",       "LOGOUT"}
                 };
             case "MANAGER":
